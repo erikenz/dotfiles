@@ -25,12 +25,12 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=205,214,244
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [Colors:Complementary]
 BackgroundAlternate=39,40,57
@@ -39,12 +39,12 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=209,171,253
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [Colors:Header]
 BackgroundAlternate=30,30,46
@@ -53,12 +53,12 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=205,214,244
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [Colors:Header][Inactive]
 BackgroundAlternate=49,50,68
@@ -67,12 +67,12 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=205,214,244
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [Colors:Selection]
 BackgroundAlternate=39,40,57
@@ -81,12 +81,12 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=17,17,27
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
-ForegroundNegative=93,62,82
-ForegroundNeutral=65,88,96
+ForegroundLink=203,166,247
+ForegroundNegative=243,139,168
+ForegroundNeutral=148,226,213
 ForegroundNormal=17,17,27
-ForegroundPositive=65,88,96
-ForegroundVisited=250,179,135
+ForegroundPositive=148,226,213
+ForegroundVisited=203,166,247
 
 [Colors:Tooltip]
 BackgroundAlternate=30,30,46
@@ -95,26 +95,26 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=205,214,244
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [Colors:View]
 BackgroundAlternate=49,50,68
 BackgroundNormal=30,30,46
-DecorationFocus=209,171,253
-DecorationHover=17,17,27
+DecorationFocus=203,166,247
+DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=205,214,244
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [Colors:Window]
 BackgroundAlternate=81,70,106
@@ -123,12 +123,12 @@ DecorationFocus=203,166,247
 DecorationHover=203,166,247
 ForegroundActive=203,166,247
 ForegroundInactive=163,180,235
-ForegroundLink=250,179,135
+ForegroundLink=203,166,247
 ForegroundNegative=243,139,168
 ForegroundNeutral=148,226,213
 ForegroundNormal=205,214,244
 ForegroundPositive=148,226,213
-ForegroundVisited=250,179,135
+ForegroundVisited=203,166,247
 
 [General]
 ColorScheme=noctalia
@@ -136,9 +136,10 @@ Name=noctalia
 TerminalApplication=ghostty
 
 [Icons]
-Theme=breeze
+Theme=breeze-dark
 
 [KDE]
+SingleClick=false
 contrast=4
 widgetStyle=qt6ct-style
 
