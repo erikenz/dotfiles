@@ -1,0 +1,98 @@
+#!/usr/bin/env fish
+
+# Toggle SSH access safely:
+#   Default mode controls Tailscale SSH (zero LAN port 22 exposure, uses tailnet ACLs).
+#   `lan` mode controls hardened key-only OpenSSH (`sshd`) + UFW rate-limiting (Omarchy-style).
+
+function _ts_ssh_enabled
+    tailscale debug prefs 2>/dev/null | string match -rq '"RunSSH":\s*true'
+end
+
+function _sshd_active
+    systemctl is-active --quiet sshd.service
+end
+
+function _show_status
+    if _ts_ssh_enabled
+        echo "Tailscale SSH: ON  (accessible over tailnet only)"
+    else
+        echo "Tailscale SSH: OFF"
+    end
+
+    if _sshd_active
+        echo "OpenSSH (sshd): ON"
+    else
+        echo "OpenSSH (sshd): OFF"
+    end
+end
+
+function _set_tailscale_ssh --argument-names state
+    switch "$state"
+        case on
+            sudo tailscale set --ssh
+            and echo "Tailscale SSH enabled (LAN port 22 stays closed)."
+        case off
+            sudo tailscale set --ssh=false
+            and echo "Tailscale SSH disabled."
+    end
+end
+
+function _set_lan_sshd --argument-names state
+    switch "$state"
+        case on
+            if not test -s "$HOME/.ssh/authorized_keys"
+                echo "Refusing to enable sshd: $HOME/.ssh/authorized_keys is missing or empty." >&2
+                echo "Add a public key first (or use Tailscale SSH via: ssh-toggle on)." >&2
+                return 1
+            end
+            printf 'PermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n' \
+                | sudo tee /etc/ssh/sshd_config.d/99-hardening.conf >/dev/null
+            and sudo ufw limit 22/tcp
+            and sudo systemctl enable --now sshd.service
+            and echo "Hardened key-only sshd enabled with UFW rate limiting on 22/tcp."
+        case off
+            sudo systemctl disable --now sshd.service
+            sudo ufw delete limit 22/tcp >/dev/null 2>&1
+            sudo ufw delete allow 22/tcp >/dev/null 2>&1
+            echo "sshd disabled and public 22/tcp UFW rule removed."
+    end
+end
+
+set -l cmd $argv[1]
+set -l sub $argv[2]
+
+switch "$cmd"
+    case '' status
+        _show_status
+    case on off
+        _set_tailscale_ssh "$cmd"
+    case toggle
+        if _ts_ssh_enabled
+            _set_tailscale_ssh off
+        else
+            _set_tailscale_ssh on
+        end
+    case lan
+        switch "$sub"
+            case on off
+                _set_lan_sshd "$sub"
+            case toggle ''
+                if _sshd_active
+                    _set_lan_sshd off
+                else
+                    _set_lan_sshd on
+                end
+            case '*'
+                echo "Usage: ssh-toggle lan <on|off|toggle>" >&2
+                exit 1
+        end
+    case -h --help help
+        echo "Usage: ssh-toggle [status|on|off|toggle|lan <on|off|toggle>]"
+        echo "  status       Show Tailscale SSH and sshd state (default)"
+        echo "  on|off|toggle  Control Tailscale SSH (tailnet-only, no LAN port 22)"
+        echo "  lan <...>    Control key-only hardened sshd + UFW limit 22/tcp"
+    case '*'
+        echo "Unknown command: $cmd" >&2
+        echo "Run 'ssh-toggle --help' for usage." >&2
+        exit 1
+end
