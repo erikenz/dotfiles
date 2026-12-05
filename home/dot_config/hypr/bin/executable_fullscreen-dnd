@@ -1,0 +1,27 @@
+#!/usr/bin/env fish
+
+# Toggle Noctalia Do Not Disturb for fullscreen games without overriding manual DND.
+set -l action $argv[1]
+set -l runtime_dir (test -n "$XDG_RUNTIME_DIR"; and echo "$XDG_RUNTIME_DIR"; or echo "/tmp")
+set -l marker "$runtime_dir/hypr-auto-dnd"
+
+switch "$action"
+    case on
+        if test -f "$marker"
+            exit 0
+        end
+        set -l status_out (string trim (noctalia msg notification-dnd-status 2>/dev/null))
+        if test "$status_out" = off
+            if noctalia msg notification-dnd-set on >/dev/null 2>&1
+                touch "$marker"
+            end
+        end
+    case off
+        if test -f "$marker"
+            rm -f "$marker"
+            noctalia msg notification-dnd-set off >/dev/null 2>&1
+        end
+    case '*'
+        echo "Usage: fullscreen-dnd <on|off>" >&2
+        exit 1
+end

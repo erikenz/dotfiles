@@ -1,0 +1,30 @@
+#!/usr/bin/env fish
+
+# Select a screen region, run offline Tesseract OCR (EN/ES/DE), and copy text to clipboard.
+for cmd in grim slurp tesseract wl-copy
+    if not type -q $cmd
+        notify-send "OCR Error" "Missing dependency: $cmd" -i dialog-error
+        exit 1
+    end
+end
+
+set -l region (slurp 2>/dev/null)
+if test -z "$region"
+    exit 0
+end
+
+set -l text (grim -g "$region" - | tesseract stdin stdout -l eng+spa+deu 2>/dev/null | string collect | string trim)
+
+if test -z "$text"
+    notify-send "OCR" "No text detected in selected region." -i edit-find
+    exit 0
+end
+
+printf "%s" "$text" | wl-copy
+
+set -l preview (string replace -ra '\s+' ' ' -- "$text")
+if test (string length -- "$preview") -gt 120
+    set preview (string sub -l 117 -- "$preview")"..."
+end
+
+notify-send "OCR Copied" "$preview" -i edit-copy -t 4000
