@@ -23,7 +23,12 @@ hl.window_rule({
 local gamingApps = "^(steam_app.*|gamescope|RocketLeague.*|rocketleague.*|[Mm]inecraft.*)$"
 local gamingWorkspace = "name:gaming"
 
-hl.window_rule({ match = { content = "game" }, workspace = gamingWorkspace, monitor = MONITOR1 })
+hl.window_rule({
+	match = { content = "game" },
+	workspace = gamingWorkspace,
+	monitor = MONITOR1,
+	idle_inhibit = "fullscreen",
+})
 hl.window_rule({
 	match = { xdg_tag = "^(.*game.*)$" },
 	workspace = gamingWorkspace,
@@ -31,6 +36,7 @@ hl.window_rule({
 	fullscreen_state = 2,
 	content = "game",
 	sync_fullscreen = true,
+	idle_inhibit = "fullscreen",
 })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List|Freundesliste)$" }, float = true })
 hl.window_rule({
@@ -50,6 +56,7 @@ hl.window_rule({
 	-- Note: immediate = true (tearing) omitted to prevent atomic DRM commit rejection on hybrid graphics
 	sync_fullscreen = true,
 	confine_pointer = true,
+	idle_inhibit = "fullscreen",
 	workspace = gamingWorkspace,
 	monitor = MONITOR1,
 })
@@ -61,6 +68,7 @@ hl.window_rule({
 	content = "game",
 	confine_pointer = true,
 	opaque = true,
+	idle_inhibit = "fullscreen",
 	workspace = gamingWorkspace,
 	monitor = MONITOR1,
 	fullscreen_state = 2,
@@ -75,12 +83,53 @@ hl.window_rule({
 	content = "game",
 	confine_pointer = true,
 	opaque = true,
+	idle_inhibit = "fullscreen",
 	workspace = gamingWorkspace,
 	monitor = MONITOR1,
 	fullscreen_state = 2,
 	sync_fullscreen = true,
 	suppress_event = "fullscreen activate activatefocus",
 })
+
+-- Auto-enable Noctalia Do Not Disturb while a game is in true fullscreen on any active monitor
+-- so notification popups never break direct_scanout. Preserves manually enabled DND.
+do
+	local dndBin = (os.getenv("HOME") or "") .. "/.config/hypr/bin/fullscreen-dnd"
+	local autoDndActive = false
+
+	local function hasVisibleFullscreenGame()
+		for _, mon in ipairs(hl.get_monitors()) do
+			local ws = mon.active_workspace
+			if ws and ws.has_fullscreen and (ws.fullscreen_mode or 0) >= 2 then
+				local w = ws.fullscreen_window
+				if ws.name == "gaming" or (w and w.content_type == "game") then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function syncGamingDnd()
+		local shouldEnable = hasVisibleFullscreenGame()
+		if shouldEnable == autoDndActive then
+			return
+		end
+		autoDndActive = shouldEnable
+		hl.exec_cmd(dndBin .. (shouldEnable and " on" or " off"))
+	end
+
+	hl.on("window.fullscreen", syncGamingDnd)
+	hl.on("window.close", syncGamingDnd)
+	hl.on("window.move_to_workspace", syncGamingDnd)
+	hl.on("workspace.active", syncGamingDnd)
+	hl.on("hyprland.shutdown", function()
+		if autoDndActive then
+			autoDndActive = false
+			hl.exec_cmd(dndBin .. " off")
+		end
+	end)
+end
 
 -- Apps
 hl.window_rule({

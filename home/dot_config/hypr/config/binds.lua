@@ -233,10 +233,8 @@ hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-cen
 -- Pot translator
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("curl -s \"127.0.0.1:60828/show_window\" || uwsm app -- pot"),
     { desc = "Open Pot translator" })
-hl.bind(mainMod .. " + ALT + P",
-    hl.dsp.exec_cmd(
-        "grim -g \"$(slurp)\" ~/.cache/com.pot-app.desktop/pot_screenshot_cut.png && curl -s \"127.0.0.1:60828/ocr_recognize?screenshot=false\" || notify-send \"Pot Error\" \"Is Pot running?\""),
-    { desc = "OCR screenshot (Pot)" })
+hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd(binDir .. "hypr-ocr"),
+    { desc = "OCR region to clipboard (Tesseract)" })
 
 hl.bind(mainMod .. " + CONTROL + SHIFT + T", hl.dsp.exec_cmd(binDir .. "launch-or-focus-tui herdr"),
     { desc = "Open or focus Herdr (TUI)" })
