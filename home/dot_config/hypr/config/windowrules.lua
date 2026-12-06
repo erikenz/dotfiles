@@ -388,17 +388,23 @@ hl.window_rule({
 	no_initial_focus = true,
 })
 -- Proton's hidden explorer.exe /desktop helper shares Battle.net's class with an empty title;
--- override gamingApps so it never opens fullscreen on the gaming workspace or triggers auto-DND.
+-- keep it invisible on workspace 10 so it never opens fullscreen on the gaming workspace,
+-- triggers auto-DND, or creates an extra special-workspace pill in the bar.
 hl.window_rule({
 	match = { class = "^(steam_app_faugus5dd8f7d6)$", title = "^$" },
-	workspace = "special:bnet-hidden silent",
+	workspace = "10 silent",
 	content = "none",
 	fullscreen_state = 0,
 	sync_fullscreen = false,
 	confine_pointer = false,
 	idle_inhibit = "none",
 	float = true,
+	decorate = false,
+	no_shadow = true,
+	no_blur = true,
+	opacity = "0.0 override",
 	size = { 1, 1 },
+	move = { 0, 0 },
 	no_initial_focus = true,
 	no_focus = true,
 })
