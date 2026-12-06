@@ -47,7 +47,10 @@ hl.window_rule({
 	monitor = MONITOR1,
 })
 hl.window_rule({
-	match = { class = gamingApps },
+	match = {
+		class = gamingApps,
+		title = "negative:^(Battle\\.net.*|Blizzard.*|Wine System Tray)$",
+	},
 	content = "game",
 	decorate = false,
 	fullscreen_state = 2,
@@ -346,6 +349,58 @@ hl.window_rule({
 		title = "^(Console window.*|Edit Instance.*|Select .*|Settings.*|Mod Downloader.*)$",
 	},
 	float = true,
+})
+
+-- Faugus Launcher & Battle.net
+hl.window_rule({
+	match = { class = "^(io\\.github\\.Faugus\\.faugus-launcher)$", title = "^(Faugus.*)$" },
+	workspace = 10,
+	monitor = MONITOR1,
+})
+hl.window_rule({
+	match = { class = "^(io\\.github\\.Faugus\\.faugus-launcher)$", title = "negative:^(Faugus.*)$" },
+	float = true,
+	center = true,
+})
+hl.window_rule({
+	match = { class = "^(steam_app_faugus5dd8f7d6|battle\\.net\\.exe)$", title = "^(Battle\\.net)$" },
+	workspace = 10,
+	monitor = MONITOR1,
+	opaque = true,
+	fullscreen_state = 0,
+	confine_pointer = false,
+	decorate = true,
+})
+hl.window_rule({
+	match = { class = "^(steam_app_faugus5dd8f7d6|battle\\.net\\.exe)$", title = "^(Battle\\.net .+|Blizzard.*)$" },
+	workspace = 10,
+	monitor = MONITOR1,
+	float = true,
+	center = true,
+	opaque = true,
+	fullscreen_state = 0,
+	confine_pointer = false,
+	decorate = true,
+})
+hl.window_rule({
+	match = { class = "^(steam_app_faugus5dd8f7d6|battle\\.net\\.exe)$", title = "^(Wine System Tray)$" },
+	float = true,
+	no_initial_focus = true,
+})
+-- Proton's hidden explorer.exe /desktop helper shares Battle.net's class with an empty title;
+-- override gamingApps so it never opens fullscreen on the gaming workspace or triggers auto-DND.
+hl.window_rule({
+	match = { class = "^(steam_app_faugus5dd8f7d6)$", title = "^$" },
+	workspace = "special:bnet-hidden silent",
+	content = "none",
+	fullscreen_state = 0,
+	sync_fullscreen = false,
+	confine_pointer = false,
+	idle_inhibit = "none",
+	float = true,
+	size = { 1, 1 },
+	no_initial_focus = true,
+	no_focus = true,
 })
 
 -- Android Emulator & Studio
