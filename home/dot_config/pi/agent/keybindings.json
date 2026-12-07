@@ -8,5 +8,39 @@
   "tui.input.tab": [
     "tab",
     "ctrl+space"
+  ],
+  "tui.altScreen.pageUp": [
+    "pageUp",
+    "alt+shift+u"
+  ],
+  "tui.altScreen.pageDown": [
+    "pageDown",
+    "alt+shift+d"
+  ],
+  "tui.altScreen.halfPageUp": "alt+u",
+  "tui.altScreen.halfPageDown": "alt+d",
+  "tui.altScreen.lineUp": "alt+y",
+  "tui.altScreen.lineDown": "alt+e",
+  "tui.altScreen.previousPrompt": [
+    "ctrl+shift+up",
+    "ctrl+up",
+    "alt+p"
+  ],
+  "tui.altScreen.nextPrompt": [
+    "ctrl+shift+down",
+    "ctrl+down",
+    "alt+n"
+  ],
+  "tui.altScreen.top": [
+    "ctrl+home",
+    "alt+g"
+  ],
+  "tui.altScreen.bottom": [
+    "ctrl+end",
+    "alt+shift+g"
+  ],
+  "tui.altScreen.search": [
+    "ctrl+shift+f",
+    "alt+/"
   ]
 }

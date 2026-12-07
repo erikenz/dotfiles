@@ -171,7 +171,7 @@ hl.window_rule({
 })
 
 -- Opacity Overrides
-local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal|org\\.cachyos\\..*)$"
+local terminals = "^(kitty|ghostty|herdr-app|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal|org\\.cachyos\\..*)$"
 
 hl.window_rule({ match = { class = "^(firefox|zen)$" }, opacity = "1.0 override" })
 hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" })
@@ -255,11 +255,13 @@ hl.window_rule({
 	monitor = MONITOR2,
 })
 
--- YouTube Music workspace
+-- Lounge (YouTube Music wrapper) workspace
 hl.window_rule({
-	match = { class = "^(com\\.github\\.th-ch\\.youtube-music)$" },
-	workspace = 8,
+	match = { class = "^(com\\.loungemusic\\.app)$" },
+	workspace = "8 silent",
 	monitor = MONITOR2,
+	no_initial_focus = true,
+	focus_on_activate = false,
 })
 
 -- Streaming sites full opacity
@@ -302,9 +304,9 @@ hl.window_rule({
 	monitor = MONITOR1,
 })
 
--- Herdr TUI workspace
+-- Herdr Desktop workspace
 hl.window_rule({
-	match = { class = "^(org\\.cachyos\\.herdr)$" },
+	match = { class = "^(herdr-app)$" },
 	workspace = 5,
 	monitor = MONITOR1,
 })

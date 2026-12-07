@@ -13,6 +13,16 @@ keybind = ctrl+l=csi:108;5u
 keybind = ctrl+enter=unbind
 keybind = f11=toggle_fullscreen
 
+# Keyboard scrollback & prompt navigation (matches Herdr)
+keybind = ctrl+shift+u=scroll_page_fractional:-0.5
+keybind = ctrl+shift+d=scroll_page_fractional:0.5
+keybind = ctrl+shift+y=scroll_page_lines:-3
+keybind = ctrl+shift+j=scroll_page_lines:3
+keybind = ctrl+shift+g=scroll_to_bottom
+keybind = ctrl+alt+g=scroll_to_top
+keybind = ctrl+shift+p=jump_to_prompt:-1
+keybind = ctrl+shift+n=jump_to_prompt:1
+
 # Custom font mapping for Delta app icon
 font-codepoint-map = U+E060=Delta Symbols
 font-codepoint-map = U+E000=Delta Symbols

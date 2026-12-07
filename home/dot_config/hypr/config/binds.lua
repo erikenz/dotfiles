@@ -104,8 +104,9 @@ hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(binDir .. "launch-or-focus fe
 hl.bind("XF86Calculator", hl.dsp.exec_cmd(launchPrefix .. CALCULATOR), { desc = "Open calculator" })
 
 -- User custom app launchers (using launch-or-focus)
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(binDir .. "launch-or-focus youtube 'uwsm app -- pear-desktop'"),
-    { desc = "Open YouTube (Pear Desktop)" })
+hl.bind(mainMod .. " + SHIFT + M",
+    hl.dsp.exec_cmd(binDir .. "launch-or-focus com.loungemusic.app 'gtk-launch com.loungemusic.app'"),
+    { desc = "Open Lounge Music (YouTube Music)" })
 hl.bind(mainMod .. " + CONTROL + SHIFT + M",
     hl.dsp.exec_cmd(binDir .. "launch-or-focus prismlauncher 'uwsm app -- prismlauncher'"),
     { desc = "Open Prism Launcher" })
@@ -236,8 +237,8 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("curl -s \"127.0.0.1:60828/sh
 hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd(binDir .. "hypr-ocr"),
     { desc = "OCR region to clipboard (Tesseract)" })
 
-hl.bind(mainMod .. " + CONTROL + SHIFT + T", hl.dsp.exec_cmd(binDir .. "launch-or-focus-tui herdr"),
-    { desc = "Open or focus Herdr (TUI)" })
+hl.bind(mainMod .. " + CONTROL + SHIFT + T", hl.dsp.exec_cmd(binDir .. 'launch-or-focus herdr-app "uwsm app -- /home/erikzen/.local/bin/herdr-app"'),
+    { desc = "Open or focus Herdr" })
 hl.bind(mainMod .. " + CONTROL + ALT + T", hl.dsp.exec_cmd(binDir .. "hypr-translate"),
     { desc = "Translate selection" })
 
@@ -270,6 +271,7 @@ hl.bind(mainMod .. " + G", hl.dsp.focus({ workspace = "name:gaming" }), { desc =
 hl.bind(mainMod .. " + CONTROL + 1", hl.dsp.focus({ monitor = MONITOR1 }), { desc = "Focus monitor 1" })
 hl.bind(mainMod .. " + CONTROL + 2", hl.dsp.focus({ monitor = MONITOR2 }), { desc = "Focus monitor 2" })
 hl.bind(mainMod .. " + CONTROL + 3", hl.dsp.focus({ monitor = MONITOR3 }), { desc = "Focus monitor 3" })
+hl.bind(mainMod .. " + ALT + Tab", hl.dsp.focus({ monitor = "+1" }), { desc = "Cycle monitor focus" })
 
 -- Move window to workspace (absolute)
 for i = 1, NUM_WPM do
@@ -304,3 +306,142 @@ hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m-1" }
 
 -- Special workspace (scratchpad)
 hl.bind(mainMod .. " + grave", hl.dsp.workspace.toggle_special(), { desc = "Toggle scratchpad" })
+
+------------------------------------------------
+---- DICTATION, MOUSE-FREE & MODAL SUBMAPS -----
+------------------------------------------------
+
+-- Dictation (Voxtype)
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("voxtype record toggle"), { desc = "Toggle voice dictation (Voxtype)" })
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("voxtype record cancel"), { desc = "Cancel voice dictation (Voxtype)" })
+
+-- Noctalia keyboard utilities (window switcher, notifications, active-window capture)
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(noctCall .. "window-switcher"), { desc = "Open window switcher" })
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(noctCall .. "notification-invoke-latest"),
+    { desc = "Invoke latest notification" })
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(noctCall .. "notification-clear-active"),
+    { desc = "Dismiss active notifications" })
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-window"),
+    { desc = "Screenshot active window" })
+hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd(noctCall .. "screenshot-window"),
+    { desc = "Screenshot active window (60% friendly)" })
+
+-- Keyboard mouse pointer jump (wl-kbptr)
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("wl-kbptr"), { desc = "Jump pointer (wl-kbptr grid)" })
+hl.bind(mainMod .. " + ALT + M",
+    hl.dsp.exec_cmd("wl-kbptr -o modes=floating,click -o mode_floating.source=detect"),
+    { desc = "Auto-detect & click UI element (wl-kbptr)" })
+
+-- Cursor submap: nudge, click, and scroll without touching the mouse (Escape / Return / Q to exit)
+hl.bind(mainMod .. " + CONTROL + M", function()
+    hl.exec_cmd(noctCall .. "osd-show pointer-mode cursor")
+    hl.dispatch(hl.dsp.submap("cursor"))
+end, { desc = "Enter keyboard cursor mode" })
+
+hl.define_submap("cursor", function()
+    hl.bind("A", function()
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.exec_cmd("wl-kbptr && hyprctl dispatch 'hl.dsp.submap(\"cursor\")'")
+    end, { desc = "Jump cursor with wl-kbptr" })
+
+    -- Fine cursor nudge
+    hl.bind("H", hl.dsp.exec_cmd("ydotool mousemove -x -15 -y 0"), { repeating = true, desc = "Move cursor left" })
+    hl.bind("J", hl.dsp.exec_cmd("ydotool mousemove -x 0 -y 15"), { repeating = true, desc = "Move cursor down" })
+    hl.bind("K", hl.dsp.exec_cmd("ydotool mousemove -x 0 -y -15"), { repeating = true, desc = "Move cursor up" })
+    hl.bind("L", hl.dsp.exec_cmd("ydotool mousemove -x 15 -y 0"), { repeating = true, desc = "Move cursor right" })
+
+    -- Fast cursor nudge
+    hl.bind("SHIFT + H", hl.dsp.exec_cmd("ydotool mousemove -x -60 -y 0"),
+        { repeating = true, desc = "Move cursor left (fast)" })
+    hl.bind("SHIFT + J", hl.dsp.exec_cmd("ydotool mousemove -x 0 -y 60"),
+        { repeating = true, desc = "Move cursor down (fast)" })
+    hl.bind("SHIFT + K", hl.dsp.exec_cmd("ydotool mousemove -x 0 -y -60"),
+        { repeating = true, desc = "Move cursor up (fast)" })
+    hl.bind("SHIFT + L", hl.dsp.exec_cmd("ydotool mousemove -x 60 -y 0"),
+        { repeating = true, desc = "Move cursor right (fast)" })
+
+    -- Mouse clicks (0xC0 = left, 0xC1 = right, 0xC2 = middle)
+    hl.bind("F", hl.dsp.exec_cmd("ydotool click 0xC0"), { desc = "Left click" })
+    hl.bind("D", hl.dsp.exec_cmd("ydotool click 0xC1"), { desc = "Right click" })
+    hl.bind("S", hl.dsp.exec_cmd("ydotool click 0xC2"), { desc = "Middle click" })
+
+    -- Mouse wheel scrolling
+    hl.bind("U", hl.dsp.exec_cmd("ydotool mousemove -w -- 0 3"), { repeating = true, desc = "Scroll up" })
+    hl.bind("I", hl.dsp.exec_cmd("ydotool mousemove -w -- 0 -3"), { repeating = true, desc = "Scroll down" })
+    hl.bind("E", hl.dsp.exec_cmd("ydotool mousemove -w -- 0 -2"), { repeating = true, desc = "Scroll down (fine)" })
+    hl.bind("Y", hl.dsp.exec_cmd("ydotool mousemove -w -- 0 2"), { repeating = true, desc = "Scroll up (fine)" })
+
+    hl.bind("Escape", hl.dsp.submap("reset"), { desc = "Exit cursor mode" })
+    hl.bind("Return", hl.dsp.submap("reset"), { desc = "Exit cursor mode" })
+    hl.bind("Q", hl.dsp.submap("reset"), { desc = "Exit cursor mode" })
+end)
+
+-- Media & Audio submap: replaces G600 thumb grid (Escape / Return / Q to exit)
+hl.bind(mainMod .. " + S", hl.dsp.submap("media"), { desc = "Enter audio/media submap" })
+
+hl.define_submap("media", function()
+    hl.bind("K", hl.dsp.exec_cmd(noctCall .. "volume-up"), { repeating = true, desc = "Volume up" })
+    hl.bind("J", hl.dsp.exec_cmd(noctCall .. "volume-down"), { repeating = true, desc = "Volume down" })
+    hl.bind("Equal", hl.dsp.exec_cmd(noctCall .. "volume-up"), { repeating = true, desc = "Volume up" })
+    hl.bind("Minus", hl.dsp.exec_cmd(noctCall .. "volume-down"), { repeating = true, desc = "Volume down" })
+    hl.bind("U", hl.dsp.exec_cmd(binDir .. "ytm-volume up"), { repeating = true, desc = "YouTube Music volume up" })
+    hl.bind("D", hl.dsp.exec_cmd(binDir .. "ytm-volume down"), { repeating = true, desc = "YouTube Music volume down" })
+    hl.bind("Space", hl.dsp.exec_cmd(noctCall .. "media toggle"), { desc = "Play/pause" })
+    hl.bind("P", hl.dsp.exec_cmd(noctCall .. "media toggle"), { desc = "Play/pause" })
+    hl.bind("L", hl.dsp.exec_cmd(noctCall .. "media next"), { desc = "Next track" })
+    hl.bind("H", hl.dsp.exec_cmd(noctCall .. "media previous"), { desc = "Previous track" })
+    hl.bind("M", hl.dsp.exec_cmd(noctCall .. "volume-mute"), { desc = "Mute output" })
+    hl.bind("C", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { desc = "Mute microphone" })
+    hl.bind("A", function()
+        hl.exec_cmd(noctCall .. "panel-toggle control-center audio")
+        hl.dispatch(hl.dsp.submap("reset"))
+    end, { desc = "Open audio control center" })
+
+    hl.bind("Escape", hl.dsp.submap("reset"), { desc = "Exit media submap" })
+    hl.bind("Return", hl.dsp.submap("reset"), { desc = "Exit media submap" })
+    hl.bind("Q", hl.dsp.submap("reset"), { desc = "Exit media submap" })
+end)
+
+-- App-jump submap (auto-resets after one key): single-tap launch-or-focus for daily apps
+hl.bind(mainMod .. " + R", hl.dsp.submap("apps"), { desc = "Open app-jump submap" })
+
+hl.define_submap("apps", "reset", function()
+    hl.bind("H", hl.dsp.exec_cmd(binDir .. 'launch-or-focus herdr-app "uwsm app -- /home/erikzen/.local/bin/herdr-app"'),
+        { desc = "Focus/open Herdr" })
+    hl.bind("T", hl.dsp.exec_cmd(binDir .. "launch-or-focus t3code 'uwsm app -- t3code'"),
+        { desc = "Focus/open T3 Code" })
+    hl.bind("G", hl.dsp.exec_cmd(binDir .. "launch-or-focus com.mitchellh.ghostty 'uwsm app -- ghostty'"),
+        { desc = "Focus/open Ghostty" })
+    hl.bind("F", hl.dsp.exec_cmd(binDir .. "launch-or-focus ferdium 'uwsm app -- ferdium'"),
+        { desc = "Focus/open Ferdium" })
+    hl.bind("D", hl.dsp.exec_cmd(binDir .. "launch-or-focus vesktop 'uwsm app -- vesktop'"),
+        { desc = "Focus/open Vesktop" })
+    hl.bind("M", hl.dsp.exec_cmd(binDir .. "launch-or-focus com.loungemusic.app 'gtk-launch com.loungemusic.app'"),
+        { desc = "Focus/open Lounge Music" })
+    hl.bind("S", hl.dsp.exec_cmd(binDir .. "launch-or-focus stremio 'uwsm app -- stremio'"),
+        { desc = "Focus/open Stremio" })
+    hl.bind("W", hl.dsp.exec_cmd(binDir .. "launch-or-focus watchdeck 'uwsm app -- watchdeck'"),
+        { desc = "Focus/open WatchDeck" })
+    hl.bind("Z", hl.dsp.exec_cmd(binDir .. "launch-or-focus dev.zed.Zed 'uwsm app -- zeditor'"),
+        { desc = "Focus/open Zed" })
+    hl.bind("V", hl.dsp.exec_cmd(binDir .. "launch-or-focus delta 'uwsm app -- delta open'"),
+        { desc = "Focus/open Delta" })
+    hl.bind("O", hl.dsp.exec_cmd(binDir .. "launch-or-focus obsidian 'uwsm app -- obsidian'"),
+        { desc = "Focus/open Obsidian" })
+    hl.bind("B", hl.dsp.exec_cmd(binDir .. "launch-or-focus bitwarden 'uwsm app -- bitwarden-desktop'"),
+        { desc = "Focus/open Bitwarden" })
+    hl.bind("E", hl.dsp.exec_cmd(binDir .. "launch-or-focus-tui yazi"),
+        { desc = "Focus/open Yazi" })
+    hl.bind("C", hl.dsp.exec_cmd(binDir ..
+            "launch-or-focus chromium 'uwsm app -- chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check'"),
+        { desc = "Focus/open Chromium Debug" })
+    hl.bind("P", hl.dsp.exec_cmd(binDir .. "launch-or-focus steam 'uwsm app -- steam'"),
+        { desc = "Focus/open Steam" })
+    hl.bind("Escape", hl.dsp.submap("reset"), { desc = "Cancel app-jump" })
+end)
+
+-- Voxtype modifier suppression submap (prevents held modifiers from triggering binds during typed output)
+-- Per Voxtype docs, avoid binding Escape here to prevent first-character drop; F12 is the emergency exit.
+hl.define_submap("voxtype_suppress", function()
+    hl.bind("F12", hl.dsp.submap("reset"), { desc = "Emergency exit voxtype_suppress" })
+end)
