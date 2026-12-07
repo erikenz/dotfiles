@@ -12,7 +12,7 @@ model = "large-v3-turbo"
 language = ["en", "es"]
 translate = false
 # Language-neutral list of technical nouns/acronyms to bias Whisper without pulling Spanish into English
-initial_prompt = "Hyprland, Noctalia, Herdr, Ghostty, Vivaldi, BalconPadel, Lounge, WatchDeck, Ferdium, Vesktop, Zed, Neovim, Pi, chezmoi, TypeScript, Next.js, React, Prisma, Supabase, PostgreSQL, Docker, Dokploy, Cloudflare, Sentry, PostHog, Playwright, MCP, Wayland, PipeWire, Voxtype, GitHub, API, CLI, JSON, TOML, Lua"
+initial_prompt = "Hyprland, Noctalia, Catppuccin, Herdr, Ghostty, Vivaldi, BalconPadel, Lounge, WatchDeck, Ferdium, Vesktop, Zed, Neovim, Pi, chezmoi, TypeScript, Next.js, React, Prisma, Supabase, PostgreSQL, Docker, Dokploy, Cloudflare, Sentry, PostHog, Playwright, MCP, Wayland, PipeWire, Voxtype, GitHub, API, CLI, JSON, TOML, Lua"
 
 [output]
 mode = "type"
@@ -37,6 +37,12 @@ spoken_punctuation = false
 "hyper land" = "Hyprland"
 "hypr land" = "Hyprland"
 "noctailia" = "Noctalia"
+"cut puching" = "Catppuccin"
+"cat pushing" = "Catppuccin"
+"cat puchin" = "Catppuccin"
+"cat puching" = "Catppuccin"
+"catpuccin" = "Catppuccin"
+"catpuccino" = "Catppuccin"
 "herder" = "Herdr"
 "ghosty" = "Ghostty"
 "balcon paddle" = "BalconPadel"
