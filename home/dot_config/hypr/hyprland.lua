@@ -32,13 +32,4 @@ hl.config({
             inactive_border = with_alpha(noctalia.colors.surface, "cc"),
         },
     },
-    decoration = {
-        shadow = {
-            enabled = true,
-            range = 14,
-            render_power = 3,
-            color = with_alpha(noctalia.colors.primary, "55"),
-            color_inactive = "rgba(00000044)",
-        },
-    },
 })

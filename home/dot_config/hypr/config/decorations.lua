@@ -7,7 +7,7 @@ hl.config({
         allow_tearing = false,
         gaps_in = 3,
         gaps_out = 8,
-        border_size = 3,
+        border_size = 4,
         extend_border_grab_area = 10,
         resize_on_border = true,
         col = {
@@ -35,8 +35,6 @@ hl.config({
         },
     },
     decoration = {
-        dim_inactive = true,
-        dim_strength = 0.14,
         dim_special = 0.3,
         rounding = 10,
         active_opacity = 0.95,
