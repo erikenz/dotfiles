@@ -1,0 +1,59 @@
+# Voxtype configuration — Bilingual (English + Spanish) with dev vocabulary
+# Managed alongside Hyprland SUPER+D toggle binding.
+
+state_file = "auto"
+
+[hotkey]
+# Compositor keybind (Hyprland SUPER+D) drives `voxtype record toggle`
+enabled = false
+
+[whisper]
+model = "large-v3-turbo"
+language = ["en", "es"]
+translate = false
+# Language-neutral list of technical nouns/acronyms to bias Whisper without pulling Spanish into English
+initial_prompt = "Hyprland, Noctalia, Herdr, Ghostty, Vivaldi, BalconPadel, Lounge, WatchDeck, Ferdium, Vesktop, Zed, Neovim, Pi, chezmoi, TypeScript, Next.js, React, Prisma, Supabase, PostgreSQL, Docker, Dokploy, Cloudflare, Sentry, PostHog, Playwright, MCP, Wayland, PipeWire, Voxtype, GitHub, API, CLI, JSON, TOML, Lua"
+
+[output]
+mode = "type"
+fallback_to_clipboard = true
+pre_type_delay_ms = 150
+# Prefer wtype (clean UTF-8/accents on altgr-intl), then clipboard before ydotool
+driver_order = ["wtype", "clipboard", "ydotool"]
+pre_output_command = "hyprctl dispatch 'hl.dsp.submap(\"voxtype_suppress\")'"
+post_output_command = "hyprctl dispatch 'hl.dsp.submap(\"reset\")'"
+
+[output.notification]
+on_recording_start = true
+on_recording_stop = false
+on_transcription = false
+on_no_speech = true
+
+[text]
+spoken_punctuation = false
+
+[text.replacements]
+"hyperland" = "Hyprland"
+"hyper land" = "Hyprland"
+"hypr land" = "Hyprland"
+"noctailia" = "Noctalia"
+"herder" = "Herdr"
+"ghosty" = "Ghostty"
+"balcon paddle" = "BalconPadel"
+"balcón pádel" = "BalconPadel"
+"vox type" = "voxtype"
+"chez moi" = "chezmoi"
+"chefmui" = "chezmoi"
+"chef mui" = "chezmoi"
+"chessmoy" = "chezmoi"
+"chess moy" = "chezmoi"
+"postgres, ql" = "PostgreSQL"
+"postgres ql" = "PostgreSQL"
+"next js" = "Next.js"
+"type script" = "TypeScript"
+"doc ploy" = "Dokploy"
+"post hog" = "PostHog"
+"ferdium" = "Ferdium"
+"vesktop" = "Vesktop"
+"watch deck" = "WatchDeck"
+"play wright" = "Playwright"

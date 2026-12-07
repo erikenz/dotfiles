@@ -1,0 +1,43 @@
+[general]
+# First 8 chars: home-row bisect keys; last 3 chars: left, right, middle click
+home_row_keys=asdfghjkzxc
+modes=tile,bisect
+cancellation_status_code=0
+
+[mode_tile]
+label_color=#fffffff0
+label_select_color=#ffd166ff
+unselectable_bg_color=#11111b55
+selectable_bg_color=#1e1e2e44
+selectable_border_color=#89b4faaa
+label_font_family=sans-serif
+label_font_size=10 45% 80
+label_symbols=asdfghjklqwertyuiopzxcvbnm
+
+[mode_floating]
+source=stdin
+label_color=#fffffff0
+label_select_color=#ffd166ff
+unselectable_bg_color=#11111b55
+selectable_bg_color=#1e1e2e88
+selectable_border_color=#89b4faaa
+label_font_family=sans-serif
+label_font_size=10 45% 80
+label_symbols=asdfghjklqwertyuiopzxcvbnm
+
+[mode_bisect]
+label_color=#fffffff0
+label_font_size=18
+label_font_family=sans-serif
+label_padding=12
+pointer_size=18
+pointer_color=#f38ba8ee
+unselectable_bg_color=#11111b55
+even_area_bg_color=#1e1e2e44
+even_area_border_color=#89b4fa99
+odd_area_bg_color=#31324444
+odd_area_border_color=#cba6f799
+history_border_color=#585b7088
+
+[mode_click]
+button=left
