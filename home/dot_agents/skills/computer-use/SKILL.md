@@ -1,48 +1,51 @@
 ---
 name: computer-use
-description: "Manage dev servers and background commands in Herdr, sync dotfiles with chezmoi, recover MCP servers with mcp-ctl, run scoped tests, and launch Chrome DevTools. Trigger when running local dev servers, starting background services or commands in Herdr, managing dotfiles, diagnosing MCP errors, running tests, or debugging web UIs."
+description: "Manage dev servers and background commands in Herdr, inspect/control the Hyprland & Noctalia desktop (windows, screenshots, clipboard, packages), sync dotfiles with chezmoi, recover MCP servers with mcp-ctl, run scoped tests, and launch Chrome DevTools. Trigger when running local dev servers, starting background services or commands in Herdr, managing dotfiles, diagnosing MCP errors, running tests, debugging web or native UIs, or interacting with desktop windows/clipboard."
 ---
 
 # Computer Use & Machine Rules
 
 Operating reference for background services, local development, and system resources on this machine.
 
-## Dev Servers & Background Services (`herdr`)
+## Dev Servers & Background Services (`hc` / `herdr-core`)
 
-Run all development servers, background tasks, and long-running processes inside **Herdr** (managed terminal multiplexer talking over Unix domain sockets).
+Run all development servers, background tasks, and long-running processes inside **Herdr** (`herdr-core` via the `hc` CLI; desktop UI is `herdr-app`).
 
-### External Orchestration (t3code, standalone agents, external shells)
+### Background Execution & Orchestration (`hc`)
 
-When running from an external application like t3code where `HERDR_ENV` is unset or not `1`:
-- **Do not stop on unset `HERDR_ENV`**: The `herdr` CLI communicates with the active Herdr daemon via socket (`~/.config/herdr/herdr.sock`) regardless of whether the agent runs inside a Herdr pane.
-- **Never use `--current`**: External agents have no calling pane context (`HERDR_PANE_ID` is empty). Always specify an explicit pane ID or create a dedicated workspace.
-- **Always pass `--no-focus`**: Prevent stealing focus from the user's active viewport.
+`hc` runs headlessly against `herdr-core` without stealing desktop focus from `herdr-app` (works identically inside or outside Herdr terminals):
 - **Standard lifecycle**:
-  1. Create a background workspace:
+  1. Launch a background service or long-running command (add `--outlive-parent` if it should keep running after the calling agent exits):
      ```bash
-     WS_JSON=$(herdr workspace create --label "<project-name>" --cwd "$PWD" --no-focus)
-     PANE_ID=$(echo "$WS_JSON" | jq -r '.result.root_pane.pane_id')
+     hc run --bg --outlive-parent --name "<project-name>" --cwd "$PWD" -- <command>
      ```
-  2. Launch the service or command in the created pane:
+  2. List running terminals and check status:
      ```bash
-     herdr pane run "$PANE_ID" "<command>"
+     hc ls --table
      ```
-  3. Inspect output or logs:
+  3. Inspect output or wait for readiness:
      ```bash
-     herdr pane read "$PANE_ID" --source recent-unwrapped --lines 100
+     hc read "<project-name>"
+     hc wait "<project-name>" --output "ready"
      ```
-  4. Graceful teardown when done:
+  4. Send input or interrupt:
      ```bash
-     herdr pane close "$PANE_ID"
+     hc send "<project-name>" "<text>"
+     hc interrupt "<project-name>"
      ```
+  5. Graceful teardown when done:
+     ```bash
+     hc kill "<project-name>"
+     ```
+- **Need full CLI reference?** Run `hc --skill` (for `herdr-core`) or `herdr-app --skill` (for window/layout/space commands).
 - **No detached background processes**: Never spawn unmanaged background processes (`nohup`, `&`) for servers or services.
 
 ## Resource Safety & Freezing Prevention
 
-Hardware resources have strict limits:
+Hardware resources have practical limits:
 - **Server Concurrency**: Run at most one full-stack dev stack at a time.
 - **Workload Separation**: Never run heavy compilations, test suites, or container builds concurrently with a heavy dev server to avoid swap thrashing.
-- **Targeted Process Control**: Stop services via `herdr`, `docker compose`, or exact PID. Never run broad process killers (`pkill -f node`, `killall`).
+- **Targeted Process Control**: Stop services via `hc kill`, `docker compose`, or exact PID. Never run broad process killers (`pkill -f node`, `killall`).
 
 ## Dotfiles (`chezmoi`)
 
@@ -54,8 +57,10 @@ The local filesystem is the source of truth for configuration.
 ## MCP Servers (`mcp-ctl`)
 
 Orchestrate all Model Context Protocol servers via `mcp-ctl`:
-- **Health check**: `mcp-ctl status`
-- **Restart & recover**: `mcp-ctl restart` (or `mcp-ctl up`)
+- **Health check**: `mcp-ctl status` (shows running vs. `Idle` servers)
+- **Single-server recovery**: `mcp-ctl server start <name>` or `mcp-ctl server restart <name>` (e.g., `context7`, `dokploy`)
+- **Full hub restart**: Always run from `$HOME` (`cd "$HOME" && mcp-ctl restart`, or `mcp-ctl up`) — never restart the hub from a temporary git worktree, or child Node.js servers will crash with `uv_cwd ENOENT` once that directory is deleted.
+- **Bitwarden-backed servers**: Servers like `context7` and `dokploy` resolve secrets via `rbw`; if `rbw` is locked at boot/restart, unlock Bitwarden and run `mcp-ctl server start <name>`.
 - **View logs**: `mcp-ctl logs`
 Never spawn unmanaged ad-hoc MCP server processes.
 
@@ -77,3 +82,27 @@ Drive web applications using the `chrome-devtools` MCP server against port 9222:
   ```bash
   curl -s http://127.0.0.1:9222/json/version
   ```
+
+## Desktop & Hyprland
+
+This machine runs **Hyprland (Lua config at `~/.config/hypr/hyprland.lua`) + Noctalia** on CachyOS (Arch Linux).
+
+- **Window & monitor inspection**:
+  - `hyprctl monitors -j` (displays & active workspaces: `eDP-1` / `HDMI-A-1`)
+  - `hyprctl clients -j` (all windows, classes, workspaces, geometry)
+  - `hyprctl activewindow -j` (currently focused window)
+  - After editing `~/.config/hypr/**`, run `hyprctl reload && hyprctl configerrors` to verify 0 errors.
+- **Visual self-verification (non-interactive screenshots)**:
+  - Capture the active window directly to a file (and inspect it with your image viewer tool instead of asking the user):
+    ```bash
+    grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" /tmp/active-window.png
+    ```
+  - Capture a specific window by class (from `hyprctl clients -j`) or a full output with `grim -o eDP-1 /tmp/screen.png`.
+- **Clipboard handoff**:
+  - Put text/commands/URLs on the Wayland clipboard with `printf '%s' "..." | wl-copy` (read with `wl-paste`) so the user can paste immediately.
+- **Shell, audio & media controls**:
+  - Noctalia CLI: `noctalia msg --help` (themes, notifications, panels, screenshots, templates).
+  - Audio / media: `wpctl` (PipeWire volume/mute) and `playerctl` (playback status/control).
+- **Packages & interactive `sudo`**:
+  - Prefer `shelly` for Arch/AUR/Flatpak installs (`shelly install standard <pkg>` / `shelly install aur <pkg>`).
+  - `sudo` is not passwordless — for commands needing a password or interactive prompts, open a visible Herdr pane (e.g., `herdr-app do terminal.open ...`) so the user can authenticate directly.
