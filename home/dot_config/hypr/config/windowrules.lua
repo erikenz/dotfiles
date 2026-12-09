@@ -256,12 +256,24 @@ hl.window_rule({
 })
 
 -- Lounge (YouTube Music wrapper) workspace
+-- No `monitor` rule: workspace 8 is already mapped to MONITOR2 in workspaces.lua,
+-- and a non-silent `monitor` rule warps cursor/focus to MONITOR2.
 hl.window_rule({
 	match = { class = "^(com\\.loungemusic\\.app)$" },
 	workspace = "8 silent",
-	monitor = MONITOR2,
 	no_initial_focus = true,
 	focus_on_activate = false,
+})
+
+-- Lounge plugin panels: small tool windows, always floating (the main window
+-- and the state monitor stay tiled). Not pinned: they live on the music
+-- workspace only.
+hl.window_rule({
+	match = {
+		class = "^(com\\.loungemusic\\.app)$",
+		title = "^(Synced lyrics|Volume step|Playback speed|Picture in picture|Ad blocker|Shortcuts|Channel defaults|Skip list|Precise volume)$",
+	},
+	float = true,
 })
 
 -- Streaming sites full opacity
@@ -311,11 +323,10 @@ hl.window_rule({
 	monitor = MONITOR1,
 })
 
--- WatchDeck workspace
+-- WatchDeck workspace (workspace 7 is already mapped to MONITOR1 in workspaces.lua)
 hl.window_rule({
 	match = { class = "^(watchdeck)$" },
 	workspace = "7 silent",
-	monitor = MONITOR1,
 })
 
 -- Stremio workspace
