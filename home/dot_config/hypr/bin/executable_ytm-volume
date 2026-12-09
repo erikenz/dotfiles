@@ -5,15 +5,19 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ 
     export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 fi
 
-if ! busctl --user status org.mpris.MediaPlayer2.YoutubeMusic >/dev/null 2>&1; then
+BUS_NAME="org.mpris.MediaPlayer2.lounge_music"
+OBJ_PATH="/org/mpris/MediaPlayer2"
+IFACE="org.mpris.MediaPlayer2.Player"
+CONFIG_FILE="$HOME/.config/lounge-music/config.json"
+
+if ! busctl --user status "$BUS_NAME" >/dev/null 2>&1; then
     exit 0
 fi
 
-DIR="${XDG_RUNTIME_DIR:-/tmp}/ytm-volume"
+DIR="${XDG_RUNTIME_DIR:-/tmp}/lounge-volume"
 mkdir -p "$DIR"
 LOCK="$DIR/lock"
 STATE="$DIR/state"
-CONFIG_FILE="$HOME/.config/YouTube Music/config.json"
 
 exec 200>"$LOCK"
 flock -x 200
@@ -30,23 +34,12 @@ NOW=$(date +%s%3N)
 CUR=""
 
 parse_vol() {
-    local v="$1"
-    if [[ "$v" =~ ^0*1(\.0+)?$ ]]; then
-        echo 100; return
-    fi
-    if [[ "$v" =~ ^0+(\.0+)?$ ]]; then
-        echo 0; return
-    fi
-    if [[ "$v" =~ ^0*\.([0-9]{1,2}) ]]; then
-        local dec="${BASH_REMATCH[1]}"
-        if [ ${#dec} -eq 1 ]; then
-            echo "$(( 10#$dec * 10 ))"
-        else
-            echo "$(( 10#$dec ))"
-        fi
-        return
-    fi
-    echo 0
+    awk -v v="$1" 'BEGIN {
+        n = int(v * 100 + 0.5)
+        if (n < 0) n = 0
+        if (n > 100) n = 100
+        printf "%d", n
+    }'
 }
 
 format_vol() {
@@ -62,32 +55,36 @@ format_vol() {
     fi
 }
 
-# 1. Read last known volume from state
+# 1. During rapid key-repeat bursts (<= 500ms), reuse cached target so ticks
+#    aren't lost while Lounge's async renderer volumechange echoes back.
 if [ -f "$STATE" ]; then
     read -r LAST_TIME LAST_VOL < "$STATE" || true
-    if [ -n "${LAST_VOL:-}" ]; then
-        CUR="$LAST_VOL"
+    if [ -n "${LAST_TIME:-}" ] && [ -n "${LAST_VOL:-}" ]; then
+        DIFF=$((NOW - LAST_TIME))
+        if [ "$DIFF" -ge 0 ] && [ "$DIFF" -le 500 ]; then
+            CUR="$LAST_VOL"
+        fi
     fi
 fi
 
-# 2. If no state (e.g. after reboot), fall back to saved volume in config.json
-if [ -z "$CUR" ] && [ -f "$CONFIG_FILE" ]; then
-    CONFIG_VOL=$(jq -r '.plugins["precise-volume"].savedVolume // empty' "$CONFIG_FILE" 2>/dev/null || true)
-    if [ -n "$CONFIG_VOL" ] && [ "$CONFIG_VOL" != "null" ]; then
-        CUR="$CONFIG_VOL"
-    fi
-fi
-
-# 3. If still empty, fall back to MPRIS D-Bus
+# 2. Otherwise read live MPRIS Volume from Lounge Music so UI / channel-defaults
+#    changes stay in sync.
 if [ -z "$CUR" ]; then
-    RAW=$(busctl --user get-property org.mpris.MediaPlayer2.YoutubeMusic /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Volume 2>/dev/null || true)
+    RAW=$(busctl --user get-property "$BUS_NAME" "$OBJ_PATH" "$IFACE" Volume 2>/dev/null || true)
     if [ -n "$RAW" ]; then
-        VAL="${RAW#d }"
-        CUR=$(parse_vol "$VAL")
-    else
-        CUR=50
+        CUR=$(parse_vol "${RAW#d }")
     fi
 fi
+
+# 3. Fallback to persisted volume in Lounge config.json (0..1 float).
+if [ -z "$CUR" ] && [ -f "$CONFIG_FILE" ]; then
+    CONFIG_VOL=$(jq -r '.volume // empty' "$CONFIG_FILE" 2>/dev/null || true)
+    if [ -n "$CONFIG_VOL" ] && [ "$CONFIG_VOL" != "null" ]; then
+        CUR=$(parse_vol "$CONFIG_VOL")
+    fi
+fi
+
+CUR="${CUR:-50}"
 
 NEW=$((CUR + DELTA))
 if [ "$NEW" -gt 100 ]; then
@@ -99,4 +96,4 @@ fi
 echo "$NOW $NEW" > "$STATE"
 
 NEW_FLOAT=$(format_vol "$NEW")
-busctl --user set-property org.mpris.MediaPlayer2.YoutubeMusic /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Volume d "$NEW_FLOAT" >/dev/null 2>&1 || true
+busctl --user set-property "$BUS_NAME" "$OBJ_PATH" "$IFACE" Volume d "$NEW_FLOAT" >/dev/null 2>&1 || true
