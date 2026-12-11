@@ -1,0 +1,41 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "lastChangelogVersion": "1.8.0",
+  "theme": "dark",
+  "defaultProvider": "opencode-go",
+  "defaultModel": "deepseek-v4.1-flash",
+  "defaultThinkingLevel": "medium",
+  "modelThinkingLevels": {
+    "opencode-go/deepseek-v4.1-flash": "medium",
+    "opencode-go/deepseek-v4-pro": "medium",
+    "opencode-go/kimi-k3.1-pro": "medium",
+    "opencode-go/qwen4-max": "medium",
+    "opencode-go/glm-5.4": "medium"
+  },
+  "cacheWarming": "streaming",
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 40000,
+    "keepRecentTokens": 30000
+  },
+  "npmCommand": [
+    "pnpm"
+  ],
+  "packages": [
+    "npm:pi-web-access",
+    "npm:cc-safety-net",
+    "npm:@gotgenes/pi-permission-system",
+    "npm:pi-lens",
+    "npm:pi-image-view",
+    "npm:@burneikis/pi-plan",
+    "npm:pi-antigravity-acp-provider",
+    "npm:@erikenz/pi-model-switch",
+    "npm:@erikenz/pi-model-fallback"
+  ],
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
+}

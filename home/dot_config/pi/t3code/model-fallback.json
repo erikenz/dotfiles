@@ -1,0 +1,46 @@
+{
+  "cooldownMs": 1800000,
+  "fallbacks": {
+    "text-gen": {
+      "name": "Text Gen (Free → DeepSeek Flash)",
+      "chain": [
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/hy4-flash-free",
+        "opencode-go/deepseek-v4.1-flash"
+      ]
+    },
+    "planner": {
+      "name": "Planner (Kimi → Qwen4 → GLM 5.4 → DeepSeek Pro)",
+      "chain": [
+        "opencode-go/kimi-k3.1-pro",
+        "opencode-go/qwen4-max",
+        "opencode-go/glm-5.4",
+        "opencode-go/deepseek-v4-pro"
+      ]
+    },
+    "coder": {
+      "name": "Coder (DeepSeek Flash → GLM Flash → Qwen Flash)",
+      "chain": [
+        "opencode-go/deepseek-v4.1-flash",
+        "opencode-go/glm-5.3-flash",
+        "opencode-go/qwen3.8-flash"
+      ]
+    },
+    "scout": {
+      "name": "Scout (Free Flash → DeepSeek Flash)",
+      "chain": [
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode-go/deepseek-v4.1-flash"
+      ]
+    },
+    "deepseek-flash": {
+      "name": "DeepSeek Flash Free → Paid",
+      "chain": [
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode-go/deepseek-v4.1-flash"
+      ]
+    }
+  }
+}
