@@ -244,25 +244,6 @@ hl.window_rule({
 	monitor = MONITOR1,
 	float = true,
 })
--- Bear and Breakfast resizes its window to ~342px during loading screens,
--- which flips the Steam Link stream resolution and stalls the client decoder.
--- Keep the window fullscreen so the stream resolution stays fixed.
-hl.window_rule({
-	match = { class = "^steam_app_0$", title = "^BearAndBreakfast$" },
-	monitor = MONITOR1,
-	float = true,
-	size = { 1920, 1080 },
-	center = true,
-	idle_inhibit = "fullscreen",
-})
--- B&B under Heroic's gamescope: the outer window is class 'gamescope' (title
--- 'BearAndBreakfast'). Pin it to the streamed monitor (eDP-1) so the TV always
--- sees it, whatever workspace/monitor Hyprland would pick by default.
-hl.window_rule({
-	match = { class = "^gamescope$", title = "^BearAndBreakfast$" },
-	monitor = MONITOR1,
-	idle_inhibit = "fullscreen",
-})
 hl.window_rule({
 	match = { class = "^(steam|Steam)$", title = "negative:^(Steam)$" },
 	float = true,
