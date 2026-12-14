@@ -120,7 +120,7 @@ hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(binDir .. "launch-or-focus ve
     { desc = "Open Vesktop (Discord)" })
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd(binDir .. "launch-or-focus obsidian 'uwsm app -- obsidian'"),
     { desc = "Open Obsidian" })
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(binDir .. "launch-or-focus steam 'uwsm app -- steam'"),
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(binDir .. "launch-or-focus steam 'uwsm app -- steam -pipewire'"),
     { desc = "Open Steam" })
 hl.bind(mainMod .. " + CONTROL + SHIFT + S",
     hl.dsp.exec_cmd(binDir .. "launch-or-focus stremio 'uwsm app -- stremio'"),
@@ -223,6 +223,12 @@ hl.bind("F24", hl.dsp.exec_cmd("playerctl next"), { desc = "Next track (G600)" }
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -n"), { desc = "Pick color (hyprpicker)" })
 hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"), { desc = "Screenshot region" })
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"), { desc = "Screenshot fullscreen" })
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"),
+    { desc = "Screenshot fullscreen (60% friendly)" })
+hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd(noctCall .. "screenshot-region"),
+    { desc = "Screenshot region (60% friendly)" })
+hl.bind(mainMod .. " + CONTROL + ALT + S", hl.dsp.exec_cmd(noctCall .. "screenshot-region --annotate"),
+    { desc = "Screenshot region + annotate (60% friendly)" })
 
 -- Clipboard
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"), { desc = "Open clipboard" })
@@ -323,8 +329,6 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(noctCall .. "notification-cle
     { desc = "Dismiss active notifications" })
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-window"),
     { desc = "Screenshot active window" })
-hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd(noctCall .. "screenshot-window"),
-    { desc = "Screenshot active window (60% friendly)" })
 
 -- Keyboard mouse pointer jump (wl-kbptr)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("wl-kbptr"), { desc = "Jump pointer (wl-kbptr grid)" })
@@ -377,7 +381,7 @@ hl.define_submap("cursor", function()
 end)
 
 -- Media & Audio submap: replaces G600 thumb grid (Escape / Return / Q to exit)
-hl.bind(mainMod .. " + S", hl.dsp.submap("media"), { desc = "Enter audio/media submap" })
+hl.bind(mainMod .. " + B", hl.dsp.submap("media"), { desc = "Enter audio/media submap" })
 
 hl.define_submap("media", function()
     hl.bind("K", hl.dsp.exec_cmd(noctCall .. "volume-up"), { repeating = true, desc = "Volume up" })
@@ -435,7 +439,7 @@ hl.define_submap("apps", "reset", function()
     hl.bind("C", hl.dsp.exec_cmd(binDir ..
             "launch-or-focus chromium 'uwsm app -- chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check'"),
         { desc = "Focus/open Chromium Debug" })
-    hl.bind("P", hl.dsp.exec_cmd(binDir .. "launch-or-focus steam 'uwsm app -- steam'"),
+    hl.bind("P", hl.dsp.exec_cmd(binDir .. "launch-or-focus steam 'uwsm app -- steam -pipewire'"),
         { desc = "Focus/open Steam" })
     hl.bind("Escape", hl.dsp.submap("reset"), { desc = "Cancel app-jump" })
 end)
