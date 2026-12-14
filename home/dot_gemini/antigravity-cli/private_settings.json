@@ -11,7 +11,7 @@
     "pane.focus_up": "none",
     "pane.focus_down": "none"
   },
-  "model": "Gemini 3.8 Flash (Medium)",
+  "model": "Gemini 4 Neon (Medium)",
   "notifications": true,
   "permissions": {
     "allow": [
@@ -77,7 +77,8 @@
     "/home/erikzen/Projects/watchdeck/.delta/worktrees/wr6fddbfeda1/watchdeck",
     "/home/erikzen/Projects/balcon-padel/.delta/worktrees/5a77tsjeffat/balcon-padel",
     "/home/erikzen/.t3/worktrees/balcon-padel/t3-1274a501",
-    "/home/erikzen/Projects/pi-model-switch"
+    "/home/erikzen/Projects/pi-model-switch",
+    "/home/erikzen/.t3/worktrees/balcon-padel/t3-27b5f4d0-5fa900477624b78c"
   ],
   "vimInsertFirst": true
 }

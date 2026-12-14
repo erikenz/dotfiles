@@ -33,7 +33,7 @@ abbr -a cf-hypr 'cd ~/.config/hypr && n'
 abbr -a cf-ghostty 'cd ~/.config/ghostty && n'
 abbr -a cf-nvim 'cd ~/.config/astronvim && n'
 abbr -a cf-lazyvim 'cd ~/.config/lazyvim && n'
-abbr -a cf-herdr 'cd ~/.config/herdr && n'
+abbr -a cf-herdr 'cd ~/.config/herdr-app && n'
 abbr -a cf-cz 'cd ~/.local/share/chezmoi && n'
 abbr -a cf-mise 'cd ~/.config/mise && n'
 
@@ -69,14 +69,12 @@ abbr -a slsa 'shelly list aur'
 abbr -a slsf 'shelly list flatpak'
 abbr -a slsi 'shelly list appimage'
 
-# --- 5. Herdr Local Multiplexer (Prefix: h*) ---
-abbr -a h 'herdr'
-abbr -a hs 'herdr status'
-abbr -a hw 'herdr workspace list'
-abbr -a ht 'herdr tab list'
-abbr -a hp 'herdr pane list'
-abbr -a ha 'herdr agent list'
-abbr -a hstop 'herdr server stop'
+# --- 5. Herdr Desktop & Core (Prefix: h*) ---
+abbr -a h 'herdr-app'
+abbr -a hs 'hc server status'
+abbr -a hls 'hc ls --table'
+abbr -a hw 'herdr-app ls'
+abbr -a hstop 'hc server stop'
 
 # --- 6. Remote Sessions (Server & Laptop) ---
 # Home Server
@@ -89,11 +87,11 @@ abbr -a server-tg-logs 'ssh server "journalctl --user -u telegram-bot -f"'
 
 # Remote Laptop (for Termux / Mobile)
 abbr -a laptop-ssh 'ssh laptop'
-abbr -a laptop-herdr 'ssh -t laptop "herdr"'
-abbr -a laptop-agents 'ssh laptop "herdr agent list"'
-abbr -a laptop-status 'ssh laptop "herdr status"'
+abbr -a laptop-herdr 'ssh -t laptop "hc"'
+abbr -a laptop-agents 'ssh laptop "hc ls --table"'
+abbr -a laptop-status 'ssh laptop "hc server status"'
 abbr -a laptop-wake 'ssh server "wakeonlan d8:43:ae:d7:2f:86"'
-abbr -a laptop-workspaces 'ssh laptop "herdr workspace list"'
+abbr -a laptop-workspaces 'ssh laptop "herdr-app ls"'
 abbr -a laptop-lock 'ssh laptop "loginctl lock-session 2>/dev/null; or hyprctl dispatch exit"'
 
 # Mobile <-> Laptop Clipboard Sync
@@ -122,3 +120,6 @@ abbr -a adb-devices 'adb devices -l'
 abbr -a adb-reverse 'adb reverse tcp:8081 tcp:8081'
 abbr -a adb-shot 'adb exec-out screencap -p > /tmp/emulator_screenshot.png && echo "Saved to /tmp/emulator_screenshot.png"'
 abbr -a adb-clip 'adb exec-out screencap -p | wl-copy --type image/png && echo "Screenshot copied to clipboard"'
+
+# Launch pi with the t3code agent dir
+abbr -a pit3 'PI_CODING_AGENT_DIR=~/.config/pi/t3code pi'

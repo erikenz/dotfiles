@@ -21,7 +21,7 @@
 
 ## Verify Against Primary Sources
 - **Use latest stable packages:** When adding or upgrading dependencies, query the package registry or official docs and install the **latest stable** release.
-- **Verify against live & online docs:** Training memory lags behind current releases. For third-party packages, frameworks, CLIs, and config schemas, check workspace manifests/lockfiles, installed types (`node_modules`), local docs, and search online documentation before writing code—especially when the installed or latest version is newer than your training data.
+- **Verify against live docs:** Training memory lags behind current releases. For a third-party package, framework, CLI, or config schema, read the installed version's docs through Context7 — `resolve_library_id`, then `query_docs` pinned to the version in the lockfile — before writing code against its API. Protocol: `library-docs` skill. Check workspace manifests, lockfiles, installed types (`node_modules`), and local docs alongside it; fall back to online docs when Context7 has no entry.
 - **Calibrated verification:** Trust core language semantics; focus verification on library versions, breaking changes, and external interfaces.
 
 ## Blast Radius

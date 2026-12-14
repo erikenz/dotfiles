@@ -6,8 +6,8 @@ return {
     at_edge = function(ctx)
       local dir_map = { left = "left", down = "down", up = "up", right = "right" }
       local dir = dir_map[ctx.direction]
-      if dir then
-        vim.fn.system({ "herdr", "pane", "focus", "--current", "--direction", dir })
+      if dir and vim.env.HC_TERMINAL_ID then
+        vim.fn.system({ "herdr-app", "do", "pane.go", "--direction", dir })
       end
     end,
   },

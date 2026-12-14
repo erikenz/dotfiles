@@ -4,30 +4,30 @@ html:not(.style-scope)
       
 /*===================Start of custom variables==============================*/     
      
-      --cust-ytmusic-play-nav-color: #1e1e2e;
-      --cust-ytmusic-dark-background: #32324d;
-      --cust-ytmusic-dark-foreground: #32324d;
+      --cust-ytmusic-play-nav-color: #1a1b26;
+      --cust-ytmusic-dark-background: #2f3144;
+      --cust-ytmusic-dark-foreground: #2f3144;
       
-      --cust-ytmusic-light-text-1: #d9bdf9;
-      --cust-ytmusic-light-2: #fab387;
-      --cust-ytmusic-light-3: #f9a36f;
-      --cust-ytmusic-light-4: #fab185;
-      --cust-ytmusic-light-5: #f9a36f;
+      --cust-ytmusic-light-text-1: #92b3f8;
+      --cust-ytmusic-light-2: #bb9af7;
+      --cust-ytmusic-light-3: #ab82f5;
+      --cust-ytmusic-light-4: #af89f6;
+      --cust-ytmusic-light-5: #ab82f5;
       
-      --cust-ytmusic-medium-1: #bb8af4;
-      --cust-ytmusic-medium-2: #fab387;
-      --cust-ytmusic-medium-3: #fab387;
-      --cust-ytmusic-medium-4: #fab387;
-      --cust-ytmusic-medium-5: #fab387;
+      --cust-ytmusic-medium-1: #87abf8;
+      --cust-ytmusic-medium-2: #bb9af7;
+      --cust-ytmusic-medium-3: #bb9af7;
+      --cust-ytmusic-medium-4: #bb9af7;
+      --cust-ytmusic-medium-5: #bb9af7;
       
-      --cust-ytmusic-subscribe-color: #cba6f7;
-      --cust-ytmusic-playbutton-color: #cba6f7;
-      --cust-ytmusic-tertiary-nav-button-color: #94e2d5;
-      --cust-ytmusic-nowplaying-color: #cba6f7;
+      --cust-ytmusic-subscribe-color: #7aa2f7;
+      --cust-ytmusic-playbutton-color: #7aa2f7;
+      --cust-ytmusic-tertiary-nav-button-color: #9ece6a;
+      --cust-ytmusic-nowplaying-color: #7aa2f7;
       
-      --cust-ytmusic-main-text-1: #cba6f7;
-      --cust-ytmusic-header-text-1: #fab387;
-      --cust-ytmusic-header-text-2: #fab387;
+      --cust-ytmusic-main-text-1: #7aa2f7;
+      --cust-ytmusic-header-text-1: #bb9af7;
+      --cust-ytmusic-header-text-2: #bb9af7;
       
       
       

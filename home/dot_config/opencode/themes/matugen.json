@@ -1,20 +1,21 @@
 {
   "$schema": "https://opencode.ai/theme.json",
   "defs": {
-    "primary": "#cba6f7",
-    "on_primary": "#11111b",
-    "secondary": "#fab387",
-    "on_secondary": "#11111b",
-    "surface": "#1e1e2e",
-    "on_surface": "#cdd6f4",
-    "surface_variant": "#313244",
-    "on_surface_variant": "#a3b4eb",
-    "background": "#1e1e2e",
-    "on_background": "#cdd6f4",
-    "error": "#f38ba8",
-    "on_error": "#11111b",
-    "outline": "#646883",
-    "outline_variant": "#4c4f69"
+    "primary": "#7aa2f7",
+    "on_primary": "#16161e",
+    "secondary": "#bb9af7",
+    "on_secondary": "#16161e",
+    "tertiary": "#9ece6a",
+    "surface": "#1a1b26",
+    "on_surface": "#c0caf5",
+    "surface_variant": "#24283b",
+    "on_surface_variant": "#9aa5ce",
+    "background": "#1a1b26",
+    "on_background": "#c0caf5",
+    "error": "#f7768e",
+    "on_error": "#16161e",
+    "outline": "#5d6682",
+    "outline_variant": "#353d57"
   },
   "theme": {
     "primary": {
@@ -34,8 +35,8 @@
       "light": "error"
     },
     "warning": {
-      "dark": "secondary",
-      "light": "secondary"
+      "dark": "tertiary",
+      "light": "tertiary"
     },
     "success": {
       "dark": "secondary",

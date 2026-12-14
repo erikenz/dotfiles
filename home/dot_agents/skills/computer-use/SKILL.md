@@ -1,6 +1,6 @@
 ---
 name: computer-use
-description: "Manage dev servers and background commands in Herdr, inspect/control the Hyprland & Noctalia desktop (windows, screenshots, clipboard, packages), sync dotfiles with chezmoi, recover MCP servers with mcp-ctl, run scoped tests, and launch Chrome DevTools. Trigger when running local dev servers, starting background services or commands in Herdr, managing dotfiles, diagnosing MCP errors, running tests, debugging web or native UIs, or interacting with desktop windows/clipboard."
+description: "Run dev servers, watchers, and every long-running command in Herdr (via the `hc` CLI) — before reaching for `&`, nohup, or tmux; also inspect/control the Hyprland & Noctalia desktop (windows, screenshots, clipboard, packages), sync dotfiles with chezmoi, recover MCP servers with mcp-ctl, run scoped tests, and launch Chrome DevTools. Trigger when about to start a dev server, watcher, or any long-running or interactive process, when tempted to background a command, when managing dotfiles, diagnosing MCP errors, running tests, debugging web or native UIs, or interacting with desktop windows/clipboard."
 ---
 
 # Computer Use & Machine Rules
@@ -9,7 +9,7 @@ Operating reference for background services, local development, and system resou
 
 ## Dev Servers & Background Services (`hc` / `herdr-core`)
 
-Run all development servers, background tasks, and long-running processes inside **Herdr** (`herdr-core` via the `hc` CLI; desktop UI is `herdr-app`).
+Every command that keeps running — dev server, watcher, tail, queue worker, agent — starts in **Herdr** (`herdr-core` via the `hc` CLI; desktop UI is `herdr-app`), not as a shell background job. Herdr terminals survive your exit and the user can watch and attach to them; a `&` job dies with your shell and nobody can see it. Before writing a command, decide where it runs: still-running → `hc run --bg` (see below); quick one-shot → plain foreground call. On this machine hc is the default for long-running commands — proceed with it without asking first, even though the `herdr-core` skill suggests confirming with the user.
 
 ### Background Execution & Orchestration (`hc`)
 
@@ -38,7 +38,7 @@ Run all development servers, background tasks, and long-running processes inside
      hc kill "<project-name>"
      ```
 - **Need full CLI reference?** Run `hc --skill` (for `herdr-core`) or `herdr-app --skill` (for window/layout/space commands).
-- **No detached background processes**: Never spawn unmanaged background processes (`nohup`, `&`) for servers or services.
+- **Long-running means Herdr**: `hc run --bg` is the way a server or service starts. Shell background jobs (`&`), `nohup`, and `tmux` are never substitutes for it.
 
 ## Resource Safety & Freezing Prevention
 
@@ -77,7 +77,10 @@ Drive web applications using the `chrome-devtools` MCP server against port 9222:
   ```bash
   gtk-launch chromium-debug
   ```
-  *(Fallback: `chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check &`)*
+  Fallback (started in Herdr like every long-running process):
+  ```bash
+  hc run --bg --name chromium-debug -- chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check
+  ```
 - Verify endpoint health before DevTools calls:
   ```bash
   curl -s http://127.0.0.1:9222/json/version
