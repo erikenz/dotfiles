@@ -77,6 +77,10 @@ README.md
 .pi/t3code/npm/**
 .pi/t3code/pi-web-access/**
 .pi/t3code/extensions/**
+# ...except the permission-system policy (volatile logs/state stay ignored)
+!.pi/t3code/extensions/
+!.pi/t3code/extensions/pi-permission-system/
+!.pi/t3code/extensions/pi-permission-system/config.json
 .local/opt/agy-acp/**
 
 # --- Coding-agent credentials & local state outside .config ---
