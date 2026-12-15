@@ -10,7 +10,7 @@
 # Usage:  pi-fix-symlink @pi-unipi/notify [@pi-unipi/compactor @pi-unipi/memory ...]
 
 function pi-fix-symlink
-    set -l npm_root "$HOME/.config/pi/agent/npm/node_modules"
+    set -l npm_root "$HOME/.pi/agent/npm/node_modules"
     if not test -d "$npm_root"
         echo "pi-fix-symlink: no managed npm dir at $npm_root" >&2
         return 1

@@ -122,4 +122,4 @@ abbr -a adb-shot 'adb exec-out screencap -p > /tmp/emulator_screenshot.png && ec
 abbr -a adb-clip 'adb exec-out screencap -p | wl-copy --type image/png && echo "Screenshot copied to clipboard"'
 
 # Launch pi with the t3code agent dir
-abbr -a pit3 'PI_CODING_AGENT_DIR=~/.config/pi/t3code pi'
+abbr -a pit3 'PI_CODING_AGENT_DIR=~/.pi/t3code pi'

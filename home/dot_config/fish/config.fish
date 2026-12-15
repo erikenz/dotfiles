@@ -13,9 +13,6 @@ if command -q mise
     mise activate fish | source
 end
 
-# pi coding agent config directory (settings, auth, sessions, packages)
-set -gx PI_CODING_AGENT_DIR "$HOME/.config/pi/agent"
-
 # Default Editor (AstroNvim)
 set -gx EDITOR "env NVIM_APPNAME=astronvim nvim"
 set -gx VISUAL "env NVIM_APPNAME=astronvim nvim"
