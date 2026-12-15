@@ -23,8 +23,14 @@
       "~/.config/gcloud/*": "deny",
       "~/.kube/config": "deny",
       "~/.docker/config.json": "deny",
-      "~/.config/pi/agent/auth.json": "deny",
-      "~/.config/opencode/auth.json": "deny"
+      "~/.pi/agent/auth.json": "deny",
+      "~/.pi/t3code/auth.json": "deny",
+      "~/.pi/agent/mcp-auth.json": "deny",
+      "~/.pi/t3code/mcp-auth.json": "deny",
+      "~/.pi/agent/models-store.json": "deny",
+      "~/.pi/t3code/models-store.json": "deny",
+      "~/.local/share/opencode/auth.json": "deny",
+      "~/.local/share/opencode/mcp-auth.json": "deny"
     },
     "bash": {
       "*": "allow",
@@ -170,8 +176,10 @@
       "/home/erikzen/.t3/*": "allow",
       "~/.agents/*": "allow",
       "/home/erikzen/.agents/*": "allow",
-      "~/.config/pi/*": "allow",
-      "/home/erikzen/.config/pi/*": "allow"
+      "~/.pi/*": "allow",
+      "/home/erikzen/.pi/*": "allow",
+      "~/.local/share/chezmoi/*": "allow",
+      "/home/erikzen/.local/share/chezmoi/*": "allow"
     },
     "mcp": {
       "*": "allow"
