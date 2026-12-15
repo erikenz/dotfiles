@@ -1,0 +1,47 @@
+allowBuilds:
+  '@ast-grep/cli': true
+  '@google/genai': false
+  koffi: true
+  protobufjs: false
+  tree-sitter-bash: true
+minimumReleaseAgeExclude:
+  - '@erikenz/pi-model-switch@0.2.0 || 0.3.0 || 0.3.1'
+  - '@erikenz/pi-model-fallback@0.1.1'
+publicHoistPattern:
+  # Direct runtime deps of pi-web-access (jiti can't see .pnpm store from symlinked entries)
+  - 'defuddle'
+  - 'linkedom'
+  - 'p-limit'
+  - 'promise.try'
+  - 'turndown'
+  - 'undici'
+  - 'unpdf'
+  - 'yocto-queue'
+  - '@mozilla/readability'
+  # Direct runtime deps of @pi-unipi/notify
+  - 'node-notifier'
+  - '@pi-unipi/core'
+  # Direct runtime deps of pi-lens
+  - 'jiti'
+  - 'js-yaml'
+  - 'minimatch'
+  - 'pidusage'
+  - 'vscode-jsonrpc'
+  - 'web-tree-sitter'
+  - '@ast-grep/cli'
+  # Direct runtime deps of pi-mcp-adapter
+  - '@modelcontextprotocol/client'
+  - '@napi-rs/keyring'
+  - 'ajv'
+  - 'ajv-formats'
+  - 'cross-spawn'
+  - 'open'
+  - 'recheck'
+  - 'smol-toml'
+  - 'strip-json-comments'
+  - 'zod'
+  # Direct runtime deps of pi-subagents
+  - 'acorn'
+  - 'yaml'
+  # Direct runtime deps of cc-safety-net and @gotgenes/pi-permission-system
+  - 'tree-sitter-bash'
