@@ -32,6 +32,33 @@ function ps3iso --description 'Pre-flight check + upload a game .iso to the PS3 
     set -l name (basename -- "$src")
     set -l local_bytes (stat -c %s -- "$src")
     set -l size (du -h -- "$src" | cut -f1)
+
+    # space check: refuse before spending bandwidth if the image won't fit
+    set -l free_line (curl -s -m 15 "http://192.168.0.103/dev_hdd0/" | grep -oE '[0-9,.]+ [KMGT]?B free' | head -n1)
+    if test -z "$free_line"
+        echo "ps3iso: couldn't read free space from the console — not uploading" >&2
+        return 1
+    end
+    set -l free_num (string split -n -f 1 ' ' -- "$free_line" | string replace -a ',' '')
+    set -l free_unit (string split -n -f 2 ' ' -- "$free_line")
+    set -l mult 1
+    switch $free_unit
+        case KB
+            set mult 1024
+        case MB
+            set mult 1048576
+        case GB
+            set mult 1073741824
+        case TB
+            set mult 1099511627776
+    end
+    set -l free_bytes (math "round($free_num * $mult)")
+    set -l need_gb (math "round($local_bytes / 1073741824 * 10) / 10")
+    if test $free_bytes -lt $local_bytes
+        echo "ps3iso: not enough space on the console — need $need_gb GiB, but it reports $free_line — not uploading" >&2
+        return 1
+    end
+    echo "→ space     : $need_gb GiB needed, console reports $free_line"
     echo "→ $name ($size) → 192.168.0.103:/dev_hdd0/PS3ISO/"
 
     lftp -u anonymous,anonymous 192.168.0.103 -e "set ftp:ssl-allow no; put '$src' -o '/dev_hdd0/PS3ISO/$name'; bye"
