@@ -20,7 +20,6 @@
   ],
   "packages": [
     "npm:pi-web-access",
-    "npm:cc-safety-net",
     "npm:@gotgenes/pi-permission-system",
     "npm:pi-subagents",
     "npm:pi-lens",
