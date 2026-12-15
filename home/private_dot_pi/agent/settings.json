@@ -23,44 +23,17 @@
   ],
   "packages": [
     "npm:@gotgenes/pi-permission-system",
-    "npm:pi-subagents",
     "npm:pi-lens",
-    "npm:@narumitw/pi-btw",
-    "npm:pi-inline-skill-autocomplete",
     "npm:pi-image-view",
-    "npm:@complexthings/pi-dynamic-context-pruning",
     "npm:@burneikis/pi-plan",
     "npm:pi-antigravity-acp-provider",
     "npm:@erikenz/pi-model-switch",
-    "npm:@erikenz/pi-model-fallback",
-    "npm:pi-vim"
+    "npm:@erikenz/pi-model-fallback"
   ],
-  "subagents": {
-    "defaultProvider": "antigravity-acp",
-    "defaultModel": "antigravity-acp/gemini-4-argon",
-    "agentOverrides": {
-      "scout": {
-        "model": "antigravity-acp/gemini-3.8-flash",
-        "thinking": "off"
-      },
-      "researcher": {
-        "model": "antigravity-acp/gemini-4-argon",
-        "thinking": "medium"
-      },
-      "reviewer": {
-        "model": "antigravity-acp/gemini-4-argon",
-        "thinking": "low"
-      }
-    },
-    "defaultInheritGlobalContext": true
-  },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "51.0.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
-    "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0",
-    "{\"source\":\"npm:@complexthings/pi-dynamic-context-pruning\",\"scope\":\"user\"}": "1.0.7",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.63.9"
+    "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0"
   },
   "notices": {
     "cacheMisses": true,
