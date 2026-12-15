@@ -3,7 +3,7 @@
   "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4.1-flash",
+  "defaultModel": "claude-haiku-5-5",
   "defaultThinkingLevel": "medium",
   "modelThinkingLevels": {
     "opencode-go/deepseek-v4.1-flash": "medium",
@@ -22,7 +22,6 @@
     "pnpm"
   ],
   "packages": [
-    "npm:pi-web-access",
     "npm:@gotgenes/pi-permission-system",
     "npm:pi-subagents",
     "npm:pi-lens",
@@ -56,7 +55,6 @@
     "defaultInheritGlobalContext": true
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "51.0.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
@@ -69,5 +67,8 @@
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
-  }
+  },
+  "extensions": [
+    "/home/erikzen/.local/share/opencode-console/cli/pi-extension.js"
+  ]
 }
