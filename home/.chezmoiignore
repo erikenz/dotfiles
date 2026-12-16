@@ -52,6 +52,8 @@ README.md
 .pi/agent/sessions/**
 .pi/agent/web-search-cache/**
 .pi/agent/npm/**
+!.pi/agent/npm/
+!.pi/agent/npm/package.json
 .pi/agent/image-view/**
 .pi/agent/antigravity-acp-provider/**
 .pi/agent/pi-subagents/**

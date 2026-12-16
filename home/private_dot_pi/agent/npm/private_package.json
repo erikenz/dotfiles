@@ -1,0 +1,10 @@
+{
+  "name": "pi-extensions",
+  "private": true,
+  "dependencies": {
+    "@erikenz/pi-model-fallback": "^0.1.1",
+    "@gotgenes/pi-permission-system": "^52.0.0",
+    "pi-antigravity-acp-provider": "^0.1.26",
+    "pi-lens": "^4.6.1"
+  }
+}
