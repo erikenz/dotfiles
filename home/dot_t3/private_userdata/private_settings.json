@@ -7,6 +7,10 @@
     {
       "provider": "pi",
       "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    {
+      "provider": "pi",
+      "model": "opencode/deepseek-v4.1-flash-free"
     }
   ],
   "defaultModelSelection": {
@@ -37,7 +41,10 @@
   "providerInstances": {
     "pi": {
       "driver": "pi",
-      "enabled": true
+      "enabled": true,
+      "config": {
+        "launchArgs": "--approve"
+      }
     },
     "claudeAgent": {
       "driver": "claudeAgent",
@@ -52,5 +59,9 @@
       "displayName": "OpenCode",
       "enabled": false
     }
+  },
+  "textGenerationModelSelection": {
+    "instanceId": "pi",
+    "model": "opencode-go/subq-savant-1.4-free"
   }
 }
