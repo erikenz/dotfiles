@@ -1,0 +1,56 @@
+{
+  "favorites": [
+    {
+      "provider": "pi",
+      "model": "opencode-go/glm-5.3-flash"
+    },
+    {
+      "provider": "pi",
+      "model": "opencode-go/deepseek-v4.1-flash"
+    }
+  ],
+  "defaultModelSelection": {
+    "instanceId": "pi",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "options": [
+      {
+        "id": "thinking",
+        "value": "high"
+      }
+    ]
+  },
+  "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
+  "enableAgentDeviceAccess": true,
+  "enableDeviceSupport": true,
+  "deviceOnboardingCompleted": true,
+  "githubStarPromptDismissed": true,
+  "sidebarAutoSettleAfterDays": null,
+  "idleCompaction": "onReturn",
+  "threadGroupsEnabled": true,
+  "backgroundCompactionEnabled": true,
+  "defaultTheme": "omarchy",
+  "defaultThemeSetAt": "2026-12-15T18:53:43.808Z",
+  "defaultThreadEnvMode": "worktree",
+  "addProjectBaseDirectory": "~/Work",
+  "branchNamingMode": "semantic",
+  "providerInstances": {
+    "pi": {
+      "driver": "pi",
+      "enabled": true
+    },
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "enabled": false
+    },
+    "codex": {
+      "driver": "codex",
+      "enabled": false
+    },
+    "opencode": {
+      "driver": "opencode",
+      "displayName": "OpenCode",
+      "enabled": false
+    }
+  }
+}

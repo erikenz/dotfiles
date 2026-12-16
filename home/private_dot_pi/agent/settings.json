@@ -3,7 +3,7 @@
   "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "defaultProvider": "opencode-go",
-  "defaultModel": "claude-haiku-5-5",
+  "defaultModel": "deepseek-v4.1-flash",
   "defaultThinkingLevel": "medium",
   "modelThinkingLevels": {
     "opencode-go/deepseek-v4.1-flash": "medium",
@@ -31,7 +31,7 @@
     "npm:@erikenz/pi-model-fallback"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "51.0.0",
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "52.0.0",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
     "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0"
   },

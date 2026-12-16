@@ -1,16 +1,10 @@
-{{/* Dynamic platform and environment detection */}}
-{{- $is_termux := or (eq .chezmoi.os "android") (ne (env "TERMUX_VERSION") "") (hasPrefix "/data/data/com.termux" .chezmoi.homeDir) -}}
-{{- $is_cachyos := and (eq .chezmoi.os "linux") (or (eq (get .chezmoi.osRelease "id") "cachyos") (eq (get .chezmoi.osRelease "id") "arch")) -}}
-{{- $is_desktop := and (eq .chezmoi.os "linux") (not $is_termux) -}}
-
-{{/* Dynamic user values with prompt fallback during init */}}
+{{/* Dynamic platform and user values */}}
+{{- $is_omarchy := and (eq .chezmoi.os "linux") (eq (get .chezmoi.osRelease "id") "omarchy") -}}
 {{- $gitname := promptStringOnce . "gitname" "Git name for commits" "erikenz" -}}
-{{- $gitmail := promptStringOnce . "gitmail" "Git email address" "erikenz2001@gmail.com" -}}
+{{- $gitmail := promptStringOnce . "gitmail" "Git email address" "46247842+erikenz@users.noreply.github.com" -}}
 
 [data]
-    is_termux = {{ $is_termux }}
-    is_cachyos = {{ $is_cachyos }}
-    is_desktop = {{ $is_desktop }}
+    is_omarchy = {{ $is_omarchy }}
     gitname = {{ $gitname | quote }}
     gitmail = {{ $gitmail | quote }}
 

@@ -1,84 +1,14 @@
 {
-  "allowNonWorkspaceAccess": true,
-  "editor": "env NVIM_APPNAME=astronvim nvim",
+  "agentMode": "accept-edits",
+  "altScreenMode": "always",
   "editorMode": "vim",
-  "enableTerminalSandbox": true,
-  "keybindings": {
-    "list.next": "alt+j",
-    "list.previous": "alt+k",
-    "pane.focus_left": "none",
-    "pane.focus_right": "none",
-    "pane.focus_up": "none",
-    "pane.focus_down": "none"
-  },
-  "model": "Gemini 4 Neon (Medium)",
-  "notifications": true,
-  "permissions": {
-    "allow": [
-      "command(*)",
-      "read_file(*)",
-      "write_file(*)"
-    ],
-    "deny": [
-      "command(sudo *)",
-      "command(su *)",
-      "command(rm -rf /)",
-      "command(rm -rf /*)",
-      "command(rm -rf ~*)",
-      "command(dd *)",
-      "command(mkfs*)",
-      "command(chmod -R 777*)",
-      "command(chmod 777*)",
-      "command(shutdown*)",
-      "command(reboot*)",
-      "command(poweroff*)",
-      "command(git push *--force*main*)",
-      "command(git push *--force*master*)",
-      "command(git push *main*--force*)",
-      "command(git push *master*--force*)",
-      "command(git push *-f *main*)",
-      "command(git push *-f *master*)",
-      "command(git push *main* -f*)",
-      "command(git push *master* -f*)",
-      "command(git push *main*-f*)",
-      "command(git push *master*-f*)",
-      "command(git push *--force-with-lease*main*)",
-      "command(git push *--force-with-lease*master*)",
-      "command(git push *main*--force-with-lease*)",
-      "command(git push *master*--force-with-lease*)"
-    ]
-  },
-  "plugins": [
-    "cc-safety-net"
-  ],
-  "showFeedbackSurvey": false,
-  "statusline": {
-    "showModel": true,
-    "showTokenCount": true,
-    "showMcpStatus": true,
-    "theme": "catppuccin"
-  },
   "toolPermission": "always-proceed",
   "trustedWorkspaces": [
-    "/home/erikzen/.config/hypr",
-    "/home/erikzen/.config/nvim",
-    "/home/erikzen/.local/share/chezmoi",
-    "/home/erikzen/Projects/race-control-studio",
-    "/home/erikzen/Projects/balcon-padel",
-    "/home/erikzen",
-    "/home/erikzen/.gemini/config",
-    "/home/erikzen/.gemini",
-    "/home/erikzen/Projects/javaClases",
-    "/home/erikzen/.config/zed",
-    "/home/erikzen/Projects/biome-plugin-payload",
-    "/home/erikzen/.config/astronvim",
-    "/home/erikzen/Projects/watchdeck",
-    "/home/erikzen/Projects/mcp-ctl",
-    "/home/erikzen/Projects/watchdeck/.delta/worktrees/wr6fddbfeda1/watchdeck",
-    "/home/erikzen/Projects/balcon-padel/.delta/worktrees/5a77tsjeffat/balcon-padel",
-    "/home/erikzen/.t3/worktrees/balcon-padel/t3-1274a501",
-    "/home/erikzen/Projects/pi-model-switch",
-    "/home/erikzen/.t3/worktrees/balcon-padel/t3-27b5f4d0-5fa900477624b78c"
+    "/home/erikzen"
   ],
-  "vimInsertFirst": true
+  "usageIndicators": [
+    "context",
+    "quota",
+    "reset"
+  ]
 }

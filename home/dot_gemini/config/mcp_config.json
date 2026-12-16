@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "hub": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "http://localhost:37373/mcp"]
-    }
-  }
-}

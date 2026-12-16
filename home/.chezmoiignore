@@ -1,7 +1,7 @@
 # chezmoi ignore rules (.chezmoiignore)
 # Patterns match target paths relative to home directory (~/)
 
-# --- Universal Ignores ---
+# --- Universal ignores ---
 **/node_modules/**
 node_modules/**
 .cache/**
@@ -17,21 +17,10 @@ node_modules/**
 **/*.pid
 **/*.sock
 **/*.tmp
-
-# --- Volatile runtime logs, session history, tokens, SSH keys, and cache ---
-.ssh/id_*
-.ssh/known_hosts*
-.config/herdr/*.log
-.config/herdr/session*.json
-.config/herdr/.plugins.lock
-.config/fish/fish_variables
-.gemini/config/projects/**
-.gemini/antigravity-cli/*.log
-.gemini/antigravity-cli/brain/**
-.gemini/antigravity-cli/conversations/**
-.gemini/antigravity-cli/history.jsonl
-.gemini/antigravity-cli/antigravity-oauth-token
-.gemini/antigravity-cli/mcp_oauth_tokens.json
+**/*.sqlite*
+**/*.sqlite-*
+**/*-wal
+**/*-shm
 
 # --- Source repository helper files and docs ---
 .chezmoiroot
@@ -39,28 +28,22 @@ node_modules/**
 bootstrap.sh
 README.md
 
-{{- if eq .chezmoi.os "android" }}
-# --- Desktop/GUI configurations (Ignored on Termux & Headless) ---
-.config/hypr/**
-.config/ghostty/**
-.config/gtk-3.0/**
-.config/gtk-4.0/**
-.config/input-remapper-2/**
-.config/kdeglobals
-.config/mchose/**
-.config/noctalia/**
-.config/private_dolphinrc
-.config/qt5ct/**
-.config/shelly/**
-.config/swash/**
-.config/uwsm/**
-.config/zathura/**
-.config/zed/**
-.config/environment.d/**
-{{- end }}
+# --- chezmoi's own config/state ---
+.config/chezmoi/**
+
+# --- Volatile runtime logs, session history, tokens, SSH keys, and cache ---
+.ssh/id_*
+.ssh/known_hosts*
+.config/herdr/*.log
+.config/herdr/session*.json
+.config/herdr/session-snapshots/**
+.config/herdr/.plugins.lock
+.config/fish/fish_variables
+.gemini/config/projects/**
+.gemini/antigravity-cli/*
+!.gemini/antigravity-cli/settings.json
 
 # --- Pi coding agent (auth, model store, sessions, caches, package store) ---
-# full profile lives at ~/.pi/agent since 2026-12-15 (moved from ~/.config/pi/agent)
 .pi/agent/auth.json
 .pi/agent/mcp-auth.json
 .pi/agent/trust.json
@@ -69,6 +52,13 @@ README.md
 .pi/agent/sessions/**
 .pi/agent/web-search-cache/**
 .pi/agent/npm/**
+.pi/agent/image-view/**
+.pi/agent/antigravity-acp-provider/**
+.pi/agent/pi-subagents/**
+.pi/agent/extensions/pi-permission-system/logs/**
+.pi/agent/extensions/omarchy
+.pi/agent/skills/**
+.agents/skills/**
 .pi/t3code/auth.json
 .pi/t3code/trust.json
 .pi/t3code/models-store.json
@@ -91,6 +81,7 @@ README.md
 .local/share/opencode/tmp/**
 .config/opencode/auth.json
 .config/opencode/log/**
+.config/opencode/service.json
 .config/cc-safety-net/**
 
 # --- Classic credential carriers ---
@@ -126,11 +117,13 @@ README.md
 .grok/**
 .hermes/**
 .openclaw/**
+
 # --- T3 Code (auth, secrets, databases, logs, worktrees, caches) ---
 .t3/bin/**
 .t3/caches/**
 .t3/worktrees/**
 .t3/userdata/clerk-tokens.json
+.t3/userdata/clerk/**
 .t3/userdata/environment-id
 .t3/userdata/secrets/**
 .t3/userdata/*.sqlite*
@@ -140,6 +133,20 @@ README.md
 .t3/userdata/opencode-servers/**
 .t3/userdata/usage-*.json
 .t3/userdata/server-owner.sqlite*
+.t3/userdata/provider-processes/**
+.t3/userdata/relay-clients/**
+.t3/userdata/device/**
+.t3/userdata/server-browser/**
+.t3/userdata/server-runtime.json
+.t3/userdata/shell-environment-cache.json
+.t3/userdata/model-manifest.json
+.t3/userdata/anonymous-id
+.t3/userdata/compacted-at-v2
+.t3/userdata/connection-catalog.json
+.t3/userdata/desktop-*
+.t3/userdata/keybindings-migrations
+.t3/userdata/cli-command-first-launch
+
 # --- Cloudflare, Sentry, Supabase credentials ---
 .cloudflared/**
 .sentryclirc
@@ -155,8 +162,41 @@ README.md
 
 # --- Bitwarden & GitHub Copilot session keys ---
 .config/Bitwarden/**
+.config/Bitwarden CLI/**
 .config/rbw/**
 .config/github-copilot/**
+
+# --- Omarchy plugins / generated theme state ---
+.config/omarchy/plugins/**
+.config/omarchy/branding/**
+.config/omarchy/themed/**
+.config/omarchy/themes/**
+.config/omarchy/defaults/*.lock
+.config/omarchy/hooks/**/*.sample
+
+# --- Hypr capture backups ---
+.config/hypr/*.t3-capture-backup-*
+
+# --- Herdr app runtime/cache state ---
+.config/herdr-app/data/**
+.config/herdr-app/frame/**
+.config/herdr-app/icons/**
+.config/herdr-app/layouts/**
+.config/herdr-app/mods/**
+.config/herdr-app/telemetry/**
+.config/herdr-app/update-notes*
+.config/herdr-app/AGENTS.md
+.config/herdr-app/gpui-kit.d.ts
+.config/herdr-app/herdr.d.ts
+.config/herdr-app/herdr-app.sock
+.config/herdr-app/installed.json
+.config/herdr-app/seen.json
+.config/herdr-app/shared.json
+.config/herdr-app/view.json
+.config/herdr-app/window.json
+
+# --- Fcitx generated layout cache ---
+.config/fcitx5/conf/cached_layouts
 
 # --- Browsers, Electron app data & messenger session stores ---
 .config/zen/**
@@ -184,6 +224,7 @@ README.md
 .agent-browser/**
 .cc-safety-net/**
 .pi-lens/**
+
 # --- Flatpak, toolchain caches, certificates & third-party app states ---
 .var/**
 .bun/**

@@ -1,28 +1,41 @@
-theme = noctalia
+# Dynamic theme colors
+config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 
-# Copy selection to primary + system clipboard (middle-click and Ctrl+V)
-copy-on-select = clipboard
+# Font
+font-family = "FiraCode Nerd Font"
+font-style = Regular
+font-size = 9
 
-# Use Ghostty csi: action for CSI-u Kitty Keyboard Protocol sequences
-keybind = ctrl+h=csi:104;5u
-keybind = ctrl+j=csi:106;5u
-keybind = ctrl+k=csi:107;5u
-keybind = ctrl+l=csi:108;5u
+# Window
+window-theme = ghostty
+window-padding-x = 14
+window-padding-y = 14
+confirm-close-surface=false
+resize-overlay = never
+gtk-toolbar-style = flat
 
-# Unbind Ctrl+Enter so it passes through to terminal apps (Pi, etc.)
-keybind = ctrl+enter=unbind
-keybind = f11=toggle_fullscreen
+# Cursor styling
+cursor-style = "block"
+cursor-style-blink = false
 
-# Keyboard scrollback & prompt navigation (matches Herdr)
-keybind = ctrl+shift+u=scroll_page_fractional:-0.5
-keybind = ctrl+shift+d=scroll_page_fractional:0.5
-keybind = ctrl+shift+y=scroll_page_lines:-3
-keybind = ctrl+shift+j=scroll_page_lines:3
-keybind = ctrl+shift+g=scroll_to_bottom
-keybind = ctrl+alt+g=scroll_to_top
-keybind = ctrl+shift+p=jump_to_prompt:-1
-keybind = ctrl+shift+n=jump_to_prompt:1
+# Cursor styling + SSH session terminfo
+# (all shell integration options must be passed together)
+shell-integration-features = no-cursor,ssh-env
 
-# Custom font mapping for Delta app icon
-font-codepoint-map = U+E060=Delta Symbols
-font-codepoint-map = U+E000=Delta Symbols
+# Keyboard bindings
+keybind = shift+insert=paste_from_clipboard
+keybind = control+insert=copy_to_clipboard
+# Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
+keybind = shift+enter=csi:13;2u
+# Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
+keybind = alt+shift+enter=csi:13;4u
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
+
+# Slowdown mouse scrolling
+mouse-scroll-multiplier = 0.95
+
+# Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
+async-backend = epoll
