@@ -34,6 +34,16 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
     },
+    "browser-testing-with-devtools": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "installedAt": "2026-12-16T19:37:00.302Z",
+      "skillFolderHash": "591b5fcb5be0acb27b8cbc4ce23b57fce761c8c6",
+      "skillPath": "skills/browser-testing-with-devtools/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/addyosmani/agent-skills.git",
+      "updatedAt": "2026-12-16T19:37:00.302Z"
+    },
     "code-review": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
       "installedAt": "2026-12-16T19:02:01.175Z",
@@ -44,6 +54,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
+    },
+    "code-review-and-quality": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "installedAt": "2026-12-16T19:47:29.219Z",
+      "skillFolderHash": "736de7c492fee8ca992d89add84eb0065f0f4796",
+      "skillPath": "skills/code-review-and-quality/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/addyosmani/agent-skills.git",
+      "updatedAt": "2026-12-16T19:47:29.219Z"
     },
     "codebase-design": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
@@ -87,6 +107,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
       "updatedAt": "2026-12-16T19:02:08.172Z"
+    },
+    "frontend-ui-engineering": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "installedAt": "2026-12-16T19:54:59.235Z",
+      "skillFolderHash": "93a0db2536c0547c564573ae169c461bebdc3b0f",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/addyosmani/agent-skills.git",
+      "updatedAt": "2026-12-16T19:54:59.235Z"
     },
     "grill-me": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
@@ -132,6 +162,26 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
     },
+    "herdr": {
+      "commit": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
+      "installedAt": "2026-12-16T19:33:09.318Z",
+      "skillFolderHash": "2be0d86d481d1bb29c62e11ef37b78d27d01b478",
+      "skillPath": "skills/herdr/SKILL.md",
+      "source": "herdrdev/herdr",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/herdrdev/herdr.git",
+      "updatedAt": "2026-12-16T19:33:09.318Z"
+    },
+    "herdr-core": {
+      "commit": "74d904e41df36f1470cdd4cbf9c8442e0b76064d",
+      "installedAt": "2026-12-16T19:33:47.616Z",
+      "skillFolderHash": "9691960a86a372aaa06eae674f93192b8e54cfad",
+      "skillPath": "skills/herdr-core/SKILL.md",
+      "source": "herdrdev/herdr-core",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/herdrdev/herdr-core.git",
+      "updatedAt": "2026-12-16T19:33:47.616Z"
+    },
     "implement": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
       "installedAt": "2026-12-16T19:02:01.175Z",
@@ -154,6 +204,16 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
     },
+    "improve": {
+      "commit": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9",
+      "installedAt": "2026-12-16T21:54:44.167Z",
+      "skillFolderHash": "7d77d76815e6deb704427f17f6e393f55e3cb6da",
+      "skillPath": "skills/improve/SKILL.md",
+      "source": "shadcn/improve",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/shadcn/improve.git",
+      "updatedAt": "2026-12-16T21:54:44.167Z"
+    },
     "improve-codebase-architecture": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
       "installedAt": "2026-12-16T19:02:01.175Z",
@@ -164,6 +224,36 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
+    },
+    "improve-react": {
+      "commit": "6477745de287cea9bae6aecf6d8847d280ba5ee3",
+      "installedAt": "2026-12-16T21:57:52.709Z",
+      "skillFolderHash": "0ee95f8644a7a263db14d2a7530134578f7ccf11",
+      "skillPath": "skills/improve-react/SKILL.md",
+      "source": "millionco/react-doctor",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/millionco/react-doctor.git",
+      "updatedAt": "2026-12-16T21:57:52.709Z"
+    },
+    "modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "installedAt": "2026-12-16T21:55:13.934Z",
+      "skillFolderHash": "2b24eced9111ad682a74731e01e22ea9f4d939d7",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/GoogleChrome/modern-web-guidance.git",
+      "updatedAt": "2026-12-16T21:55:13.934Z"
+    },
+    "performance-optimization": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "installedAt": "2026-12-16T19:38:25.683Z",
+      "skillFolderHash": "c831870d50f898dceef150129045387faf2f4cbc",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/addyosmani/agent-skills.git",
+      "updatedAt": "2026-12-16T19:38:25.683Z"
     },
     "pr": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
@@ -208,6 +298,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
+    },
+    "security-audit": {
+      "commit": "0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9",
+      "installedAt": "2026-12-16T19:31:46.004Z",
+      "skillFolderHash": "bac9f3c7159c8e4a8f8d6eaca3af9bc1dafe6bfa",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cloudflare/security-audit-skill.git",
+      "updatedAt": "2026-12-16T19:31:46.004Z"
     },
     "setup-matt-pocock-skills": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
@@ -285,6 +385,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
+    },
+    "ui-ux-pro-max": {
+      "commit": "9488abeb7a5cb1c24b645e9bb1bc7a6c5cc59ac1",
+      "installedAt": "2026-12-16T19:51:07.372Z",
+      "skillFolderHash": "7fd978e8f5d36cd7da41dd2ef9fde8b960a4c9e1",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "updatedAt": "2026-12-16T19:51:07.372Z"
     },
     "wait-what": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",

@@ -23,6 +23,8 @@ cursor-style-blink = false
 shell-integration-features = no-cursor,ssh-env
 
 # Keyboard bindings
+# Let Ctrl+Enter reach the terminal app instead of toggling Ghostty fullscreen.
+keybind = ctrl+enter=unbind
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
 # Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.

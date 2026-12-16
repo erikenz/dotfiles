@@ -13,7 +13,7 @@ end
 -- Left monitor (HDMI-A-1) slots 1-3.
 place({ class = "^(vivaldi|vivaldi-stable)$" }, 11, HDMI)
 place({ class = "^com\\.loungemusic\\.app$" }, 12, HDMI)
-place({ class = "^(chrome-discord\\.com__.*|discord|Discord|vesktop)$" }, 13, HDMI)
+place({ class = "^(chrome-discord\\.com__.*|discord|Discord|vesktop|Vesktop)$" }, 13, HDMI)
 
 -- Primary monitor (eDP-1) slots 2-7.
 place({ class = "^(com\\.t3tools\\.T3Code|[Tt]3code)$" }, 2, EDP)

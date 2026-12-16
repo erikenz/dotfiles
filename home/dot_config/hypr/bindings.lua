@@ -66,3 +66,18 @@ o.bind("SUPER + SHIFT + R", "Chromium (debug)", {
   launch = "chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check",
   focus = "chromium",
 })
+
+-- Discord on Vesktop, lazydocker on SUPER + CTRL + SHIFT + D.
+o.bind("SUPER + SHIFT + D", "Discord", {
+  launch = "vesktop",
+  focus = "vesktop",
+})
+o.bind("SUPER + CTRL + SHIFT + D", "Docker", { tui = "omarchy-launch-docker-tui" })
+
+-- >>> filemanager-switch >>>
+-- File manager keys follow the choice made in Omarchroma (Settings, f).
+hl.unbind("SUPER + SHIFT + F")
+o.bind("SUPER + SHIFT + F", "File manager", "hyprchroma file-manager open")
+hl.unbind("SUPER + ALT + SHIFT + F")
+o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", "hyprchroma file-manager open --cwd")
+-- <<< filemanager-switch <<<
