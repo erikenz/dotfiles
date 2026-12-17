@@ -61,9 +61,6 @@ README.md
 .pi/agent/extensions/omarchy
 .pi/agent/skills/**
 .agents/skills/**
-!.agents/skills/
-!.agents/skills/agent-browser/
-!.agents/skills/agent-browser/**
 .pi/t3code/auth.json
 .pi/t3code/trust.json
 .pi/t3code/models-store.json
