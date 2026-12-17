@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Google Chrome with remote debugging on loopback, using a dedicated profile
+# that holds no personal logins. Agents attach to http://127.0.0.1:9222.
+set -euo pipefail
+
+port="${CHROME_DEBUG_PORT:-9222}"
+profile="${CHROME_DEBUG_PROFILE:-$HOME/.local/share/chrome-debug}"
+
+exec /usr/bin/google-chrome-stable \
+  --class=chrome-debug \
+  --user-data-dir="$profile" \
+  --remote-debugging-port="$port" \
+  --remote-debugging-address=127.0.0.1 \
+  --no-first-run \
+  --no-default-browser-check \
+  about:blank

@@ -62,9 +62,9 @@ o.rebind("SUPER + SHIFT + T", "T3 Code", {
   focus = "t3code",
 })
 o.rebind("SUPER + CTRL + SHIFT + T", "Activity", { tui = "btm" })
-o.bind("SUPER + SHIFT + R", "Chromium (debug)", {
-  launch = "chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check",
-  focus = "chromium",
+o.bind("SUPER + SHIFT + R", "Chrome (debug)", {
+  launch = "/home/erikzen/.local/bin/chrome-debug",
+  focus = "^chrome-debug$",
 })
 
 -- Discord on Vesktop, lazydocker on SUPER + CTRL + SHIFT + D.

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Chrome Debug (CDP 9222)
+Comment=Google Chrome with remote debugging on 127.0.0.1:9222 using a dedicated profile
+Exec=/home/erikzen/.local/bin/chrome-debug
+Icon=google-chrome
+Terminal=false
+Categories=Development;Network;WebBrowser;
+StartupWMClass=chrome-debug
