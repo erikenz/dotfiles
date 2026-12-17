@@ -63,6 +63,15 @@
       ],
       "right": [
         {
+          "id": "crmne.omastats",
+          "modules": "memory,cpu,sensors",
+          "cpuStyle": "text",
+          "memoryStyle": "text",
+          "barSensors": "coretemp/temp1",
+          "publicIp": false,
+          "barLabels": "icon"
+        },
+        {
           "id": "omarchy.tray"
         },
         {

@@ -36,7 +36,17 @@
   "defaultTheme": "omarchy",
   "defaultThemeSetAt": "2026-12-15T18:53:43.808Z",
   "defaultThreadEnvMode": "worktree",
-  "addProjectBaseDirectory": "~/Work",
+  "addProjectBaseDirectory": "~/Projects",
+  "textGenerationModelSelection": {
+    "instanceId": "pi",
+    "model": "opencode-go/subq-savant-1.4-free",
+    "options": [
+      {
+        "id": "thinking",
+        "value": "low"
+      }
+    ]
+  },
   "branchNamingMode": "semantic",
   "providerInstances": {
     "pi": {
@@ -59,9 +69,5 @@
       "displayName": "OpenCode",
       "enabled": false
     }
-  },
-  "textGenerationModelSelection": {
-    "instanceId": "pi",
-    "model": "opencode-go/subq-savant-1.4-free"
   }
 }
