@@ -23,6 +23,16 @@
     "antigravity-cli"
   ],
   "skills": {
+    "agent-browser": {
+      "commit": "d6336111ab1d60fc0db0dad31ab05731f973c47e",
+      "installedAt": "2026-12-17T03:16:11.249Z",
+      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
+      "updatedAt": "2026-12-17T03:16:11.249Z"
+    },
     "ask-matt": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
       "installedAt": "2026-12-16T19:02:01.175Z",
@@ -254,6 +264,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/addyosmani/agent-skills.git",
       "updatedAt": "2026-12-16T19:38:25.683Z"
+    },
+    "playwright-cli": {
+      "commit": "d959ce0253a77c2d3762a7d723991c27b42911b4",
+      "installedAt": "2026-12-17T03:16:14.833Z",
+      "skillFolderHash": "8ab5bb5ee5954f2f8f4317209b2a08c4a0a530e2",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/microsoft/playwright-cli.git",
+      "updatedAt": "2026-12-17T03:16:14.833Z"
     },
     "pr": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
