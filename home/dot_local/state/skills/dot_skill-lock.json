@@ -340,6 +340,16 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-16T19:02:01.175Z"
     },
+    "sq": {
+      "commit": "c615fdb246c47dedb739bb1683c2e110ff36d9b3",
+      "installedAt": "2026-12-18T02:04:07.711Z",
+      "skillFolderHash": "5f855410956805a10ec0083ad1170ac360aa6aaa",
+      "skillPath": "skills/sq/SKILL.md",
+      "source": "neilotoole/sq",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/neilotoole/sq.git",
+      "updatedAt": "2026-12-18T03:06:30.651Z"
+    },
     "tdd": {
       "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
       "installedAt": "2026-12-16T19:02:01.175Z",

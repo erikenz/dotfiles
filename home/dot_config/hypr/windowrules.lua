@@ -2,7 +2,8 @@
 -- Workspaces 1-10 belong to MONITOR1 (eDP-1, internal/primary, monitor ID 0);
 -- workspaces 11-20 belong to MONITOR2 (HDMI-A-1, left, monitor ID 1).
 local MONITOR1 = "0" -- eDP-1
-local MONITOR2 = "1" -- HDMI-A-1
+-- local MONITOR2 = "1" -- HDMI-A-1 (home Samsung)
+local MONITOR2 = "HDMI-A-1" -- vacation old Samsung TV
 
 local function place(match, workspace, monitor)
   o.window(match, {
@@ -12,9 +13,14 @@ local function place(match, workspace, monitor)
 end
 
 -- Left monitor (MONITOR2 / HDMI-A-1) slots 1-3.
-place({ class = "^(vivaldi|vivaldi-stable)$" }, 11, MONITOR2)
-place({ class = "^com\\.loungemusic\\.app$" }, 12, MONITOR2)
-place({ class = "^(chrome-discord\\.com__.*|discord|Discord|vesktop|Vesktop)$" }, 13, MONITOR2)
+-- Home Samsung block (11-20):
+-- place({ class = "^(vivaldi|vivaldi-stable)$" }, 11, MONITOR2)
+-- place({ class = "^com\\.loungemusic\\.app$" }, 12, MONITOR2)
+-- place({ class = "^(chrome-discord\\.com__.*|discord|Discord|vesktop|Vesktop)$" }, 13, MONITOR2)
+-- Vacation old TV block (21-30):
+place({ class = "^(vivaldi|vivaldi-stable)$" }, 21, MONITOR2)
+place({ class = "^com\\.loungemusic\\.app$" }, 22, MONITOR2)
+place({ class = "^(chrome-discord\\.com__.*|discord|Discord|vesktop|Vesktop)$" }, 23, MONITOR2)
 
 -- Primary monitor (MONITOR1 / eDP-1) slots 2-7.
 place({ class = "^(com\\.t3tools\\.T3Code|[Tt]3code)$" }, 2, MONITOR1)
