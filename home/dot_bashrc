@@ -40,7 +40,15 @@ case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) export PATH="$PATH:$PNPM_HOME/bin"
 # unalias must precede the definition: an active alias would otherwise shadow
 # the function definition in the same source (bash alias-expansion pitfall).
 unalias r 2>/dev/null
-r() { source ~/.bashrc; }
+r() {
+  # A session started before a line-editor switch keeps the old editor loaded;
+  # re-sourcing into it corrupts parsing. Reload only in fresh sessions.
+  if [[ -n ${BLE_VERSION-} ]]; then
+    echo "r: ble.sh is still loaded from an old config — open a new terminal instead" >&2
+    return 1
+  fi
+  source ~/.bashrc
+}
 
 # --- Runtimes, package managers & editors -------------------------------------
 alias p='pnpm'
@@ -155,7 +163,8 @@ alias adb-clip='adb exec-out screencap -p | wl-copy --type image/png && echo "Sc
 
 # --- Git (replaces GitNow; plain git with a few quality-of-life helpers) -------
 alias gst='git status -sb'
-alias gd='git diff'
+# NOTE: no 'gd' alias — Omarchy defines gd() (worktree removal) in its fns; an
+# alias would break re-sourcing its function file (alias-expansion pitfall).
 alias gds='git diff --cached'
 alias gco='git checkout'
 alias gb='git branch'
