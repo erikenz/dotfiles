@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# ps3check — pre-flight check for a PS3/PS2 disc ISO:
+# container type, size sanity, disc structure, PC payload scan;
+# optional deep hash pass with Redump DAT comparison and ClamAV.
+#
+# Usage: ps3check [-d|--deep] [-c|--clam] [-p|--ps2] /path/to/game.iso
+set -u
+
+deep=0 clam=0 ps2=0 file=""
+for arg in "$@"; do
+  case "$arg" in
+    -d|--deep) deep=1 ;;
+    -c|--clam) clam=1 ;;
+    -p|--ps2) ps2=1 ;;
+    -h|--help)
+      awk 'NR>1{if(/^#/){sub(/^# ?/,"");print}else if($0!~/^#!/)exit}' "$0"
+      exit 0 ;;
+    -*) echo "ps3check: unknown option: $arg" >&2; exit 2 ;;
+    *) file="$arg" ;;
+  esac
+done
+
+if [[ -z "$file" ]]; then
+  echo "usage: ps3check [-d|--deep] [-c|--clam] [-p|--ps2] /path/to/game.iso" >&2
+  exit 2
+fi
+
+src=$(readlink -f -- "$file")
+if [[ ! -f "$src" ]]; then
+  echo "ps3check: not a file: $file" >&2
+  exit 1
+fi
+
+problems=0
+fail() { echo "  ✗ $*"; problems=$((problems + 1)); }
+warn() { echo "  ~ $*"; }
+
+echo "== ps3check: $(basename -- "$src")"
+
+# 1) container type ------------------------------------------------------------
+ftype=$(file -b -- "$src")
+echo "• container : $ftype"
+if [[ "$ftype" != *ISO*9660* && "$ftype" != *UDF* ]]; then
+  echo "  ✗ not an ISO-9660/UDF image — refusing. A PS3 disc dump is an ISO/UDF image;"
+  echo "    an archive (.zip/.rar) or an executable (.exe/.sh) is not what you asked for."
+  exit 1
+fi
+
+# 2) size sanity ---------------------------------------------------------------
+bytes=$(stat -c %s -- "$src")
+echo "• size      : $(ps3_gib "$bytes") GiB  ($bytes bytes)"
+if (( ps2 )); then
+  if (( bytes < 52428800 )); then
+    fail "under 50 MiB — no PS2 disc game is this small"
+  elif (( bytes < 104857600 )); then
+    warn "under 100 MiB — small for a PS2 disc (fine for test images)"
+  fi
+else
+  if (( bytes < 104857600 )); then
+    fail "under 100 MiB — no PS3 disc game is this small"
+  elif (( bytes < 1073741824 )); then
+    warn "under 1 GiB — unusual for a PS3 disc dump (fine for test images)"
+  fi
+fi
+
+# 3) disc structure + PC payload scan (single listing pass) --------------------
+list=$(mktemp /tmp/ps3check.XXXXXX)
+errf=$(mktemp /tmp/ps3check-err.XXXXXX)
+lister="(none)"
+if bsdtar -tf "$src" >"$list" 2>"$errf"; then
+  lister=bsdtar
+fi
+if [[ ! -s "$list" ]]; then
+  # libarchive chokes on some UDF 2.50 PS3 images that 7-Zip reads fine
+  7z l -slt -ba "$src" 2>/dev/null | sed -E 's/^Path = //' >"$list"
+  [[ -s "$list" ]] && lister=7z
+fi
+if [[ "$lister" == "(none)" ]]; then
+  echo "  ✗ neither bsdtar nor 7-Zip could read this image — corrupt or truncated?:"
+  head -3 "$errf"
+  problems=$((problems + 1))
+else
+  entries=$(wc -l <"$list")
+  echo "• entries   : $entries (listed with $lister)"
+  if (( ps2 )); then
+    if grep -qE '(^|/)SYSTEM\.CNF(/|$)' "$list"; then
+      echo "  ✓ SYSTEM.CNF (PS2 disc structure)"
+    else
+      fail "SYSTEM.CNF not found — this is not a PS2 disc image"
+    fi
+  else
+    for need in PS3_DISC.SFB PS3_GAME PS3_UPDATE; do
+      if grep -qE "(^|/)$need(/|\$)" "$list"; then
+        echo "  ✓ $need"
+      else
+        warn "$need not found (unusual; not always fatal)"
+      fi
+    done
+  fi
+  pat='autorun\.inf$|\.(exe|dll|lnk|bat|cmd|scr|pif|vbs|vbe|jse|msi|ps1|hta|reg|com)$'
+  bad=$(grep -icE "$pat" "$list" || true)
+  if (( bad > 0 )); then
+    echo "  ✗ $bad PC executable/script payload(s) inside the image:"
+    grep -iE "$pat" "$list" | head -10
+    problems=$((problems + 1))
+  else
+    echo "  ✓ no autorun.inf / .exe / .dll / .lnk / .bat / .js payloads"
+  fi
+fi
+rm -f "$list" "$errf"
+
+# 4) deep: full read pass + hashes + optional Redump comparison ----------------
+if (( deep )); then
+  echo "• reading every byte (detects truncation / bad sectors)…"
+  s1=$(sha1sum -- "$src" 2>/dev/null)
+  if [[ -z "$s1" ]]; then
+    fail "read error while hashing — file is corrupt or the disk is failing"
+  else
+    read -r sha _ <<<"$s1"
+    read -r md5 _ < <(md5sum -- "$src" 2>/dev/null)
+    echo "  sha1: $sha"
+    echo "  md5 : $md5"
+    dat="$HOME/.cache/redump/ps3.dat"
+    (( ps2 )) && dat="$HOME/.cache/redump/ps2.dat"
+    if [[ -f "$dat" ]]; then
+      if grep -qi -- "$sha" "$dat"; then
+        echo "  ✓ matches a Redump entry → bit-identical to a known retail dump"
+      else
+        warn "no Redump match in $dat (repack, other region, or stale DAT) — treat as unverified"
+      fi
+    else
+      warn "no Redump DAT at $dat"
+      echo "    for authoritative verification, save the matching Redump DAT from redump.org there"
+    fi
+  fi
+fi
+
+# 5) optional ClamAV -----------------------------------------------------------
+if (( clam )); then
+  if command -v clamscan >/dev/null; then
+    echo "• clamscan:"
+    clamscan --infected --no-summary -- "$src"
+  else
+    echo "• clamscan not installed — install it with: sudo pacman -S clamav"
+  fi
+fi
+
+if (( problems > 0 )); then
+  echo "== RESULT: $problems problem(s) — do not trust this file =="
+  exit 1
+fi
+echo "== RESULT: OK =="

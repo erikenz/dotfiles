@@ -4,6 +4,13 @@
 # If not running interactively, don't do anything else (leave this above the rc source)
 [[ $- != *i* ]] && return
 
+# Line editor: Flyline (enabled at the very end of this file).
+# Fallback ble.sh setup, if ever needed:
+#   top:    [[ -z ${BLE_VERSION-} && -r /usr/share/blesh/ble.sh ]] && \
+#             source -- /usr/share/blesh/ble.sh --attach=none \
+#             --inputrc=/usr/share/omarchy/default/bash/inputrc
+#   bottom: [[ ${BLE_VERSION-} && ${_BLE_ATTACHED-} != 1 ]] && { ble-attach; _BLE_ATTACHED=1; }
+
 # All the default Omarchy aliases and functions
 # (don't mess with these directly, just overwrite them here!)
 source "$OMARCHY_PATH/default/bash/rc"
@@ -18,3 +25,434 @@ source "$OMARCHY_PATH/default/bash/rc"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
 export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
+
+# =============================================================================
+# Ported from the CachyOS fish config (github.com/erikenz/dotfiles @ cachyos)
+# Everything here overrides Omarchy's defaults on purpose.
+# =============================================================================
+
+# --- PNPM ---------------------------------------------------------------------
+export PNPM_HOME="$HOME/.local/share/pnpm"
+case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) export PATH="$PATH:$PNPM_HOME/bin" ;; esac
+
+# --- Reload -----------------------------------------------------------------
+# (Omarchy's r -> rails is replaced: rails is not installed on this machine)
+# unalias must precede the definition: an active alias would otherwise shadow
+# the function definition in the same source (bash alias-expansion pitfall).
+unalias r 2>/dev/null
+r() { source ~/.bashrc; }
+
+# --- Runtimes, package managers & editors -------------------------------------
+alias p='pnpm'
+alias px='pnpm dlx'
+alias b='bun'
+alias bx='bunx'
+alias npm='pnpm'
+alias npx='pnpm dlx'
+alias zed='zeditor'
+alias portainer='docker run -p 8000:8000 -p 9443:9443 --name portainer -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:lts'
+alias pl='portless'
+alias plr='portless run'
+alias pls='portless proxy status'
+alias pll='portless list'
+alias pld='portless doctor'
+
+# --- Configuration jumpers ----------------------------------------------------
+alias cf-bash='cd ~ && n .bashrc'
+alias cf-hypr='cd ~/.config/hypr && n'
+alias cf-ghostty='cd ~/.config/ghostty && n'
+alias cf-nvim='cd ~/.config/nvim && n'
+alias cf-herdr='cd ~/.config/herdr-app && n'
+alias cf-cz='cd ~/.local/share/chezmoi && n'
+alias cf-mise='cd ~/.config/mise && n'
+
+# --- Herdr (h stays Omarchy's herdr TUI; the app is herdr-app) ------------------
+alias hs='hc server status'
+alias hls='hc ls --table'
+alias hw='herdr-app ls'
+alias hstop='hc server stop'
+
+# Prevent herdr from stealing TUI focus when called from scripts or agents:
+# inject --no-focus for pane split / workspace create unless focus is explicit.
+herdr() {
+  local real_herdr=/usr/bin/herdr
+  [[ -x "$real_herdr" ]] || real_herdr=$(command -v herdr)
+
+  local a has_focus=0
+  for a in "$@"; do
+    if [[ $a == --focus || $a == --no-focus ]]; then has_focus=1; break; fi
+  done
+
+  if (( ! has_focus )); then
+    # Skip an optional leading --session <name> or --session=<name>
+    local i=1 rem_first=""
+    while (( i <= $# )); do
+      case "${!i}" in
+        --session)   (( i += 2 )); continue ;;
+        --session=*) (( i += 1 )); continue ;;
+        *) rem_first="${!i}"; break ;;
+      esac
+    done
+    if [[ -n "$rem_first" ]]; then
+      local rem=("${@:$i}")
+      if (( ${#rem[@]} >= 2 )); then
+        if [[ ${rem[0]} == pane && ${rem[1]} == split ]] ||
+           [[ ${rem[0]} == workspace && ${rem[1]} == create ]]; then
+          "$real_herdr" "$@" --no-focus
+          return
+        fi
+      fi
+    fi
+  fi
+  "$real_herdr" "$@"
+}
+
+# --- Remote sessions (server & laptop) ---------------------------------------
+alias server-ssh='ssh server'
+alias server-tg-start='ssh server "systemctl --user start telegram-bot"'
+alias server-tg-stop='ssh server "systemctl --user stop telegram-bot"'
+alias server-tg-restart='ssh server "systemctl --user restart telegram-bot"'
+alias server-tg-status='ssh server "systemctl --user status telegram-bot"'
+alias server-tg-logs='ssh server "journalctl --user -u telegram-bot -f"'
+
+alias laptop-ssh='ssh laptop'
+alias laptop-herdr='ssh -t laptop "herdr"'
+alias laptop-agents='ssh laptop "hc ls --table"'
+alias laptop-status='ssh laptop "hc server status"'
+alias laptop-wake='ssh server "wakeonlan d8:43:ae:d7:2f:86"'
+alias laptop-workspaces='ssh laptop "herdr-app ls"'
+alias laptop-lock='ssh laptop "loginctl lock-session 2>/dev/null || hyprctl dispatch exit"'
+
+# --- Chezmoi ------------------------------------------------------------------
+alias cz='chezmoi'
+alias cza='chezmoi apply'
+alias czav='chezmoi apply -v'
+alias czd='chezmoi diff'
+alias czs='chezmoi status'
+alias cze='chezmoi edit'
+alias czcd='chezmoi cd'
+alias czadd='chezmoi add'
+alias czra='chezmoi re-add'
+alias czu='chezmoi update'
+alias czdoc='chezmoi doctor'
+
+# --- Android & emulator -------------------------------------------------------
+alias emu='emulator -avd Pixel_8_API_35'
+alias emu-headless='emulator -avd Pixel_8_API_35 -no-window -no-audio -no-boot-anim'
+alias emu-ls='emulator -list-avds'
+alias emu-focus='omarchy-launch-or-focus --match-title "Android Emulator" "emulator -avd Pixel_8_API_35"'
+alias adb-devices='adb devices -l'
+alias adb-reverse='adb reverse tcp:8081 tcp:8081'
+alias adb-shot='adb exec-out screencap -p > /tmp/emulator_screenshot.png && echo "Saved to /tmp/emulator_screenshot.png"'
+alias adb-clip='adb exec-out screencap -p | wl-copy --type image/png && echo "Screenshot copied to clipboard"'
+
+# --- Git (replaces GitNow; plain git with a few quality-of-life helpers) -------
+alias gst='git status -sb'
+alias gd='git diff'
+alias gds='git diff --cached'
+alias gco='git checkout'
+alias gb='git branch'
+alias gl='git log --color -30 --pretty=format:"%C(red)%h%C(reset)%C(auto)%d%Creset %s %C(green italic)(%cr)%C(reset) %C(blue)%an%C(reset)" --abbrev-commit'
+alias glog='git log --oneline --graph --decorate -30'
+gpull() { git pull --rebase --autostash --tags "$@"; }
+gpush() { git push --follow-tags -u origin HEAD "$@"; }
+gall() { git add -A && git commit "$@"; }
+
+# --- T3 Code worktree switcher (ported from fish, Delta dropped) --------------
+wt() {
+  local filter_mode="all" show_all_projects=0 force_switch=0 active_only=0
+  local c_rst=$'\e[0m' c_bold=$'\e[1m' c_dim=$'\e[2m' c_red=$'\e[1;31m'
+  local c_green=$'\e[32m' c_yellow=$'\e[33m' c_cyan=$'\e[1;36m'
+  local c_dim_gray=$'\e[2;37m' tab=$'\t'
+
+  # Resolve repo root and worktree state
+  local top repo_root="" is_worktree=0
+  top=$(git rev-parse --show-toplevel 2>/dev/null)
+  repo_root=$top
+  if [[ -n "$top" ]]; then
+    local git_first
+    git_first=$(git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p' | head -n1)
+    if [[ -n "$git_first" && -d "$git_first" ]]; then
+      repo_root=$git_first
+    elif [[ "$top" == */.t3/worktrees/* ]]; then
+      local common_git
+      common_git=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+      [[ -n "$common_git" ]] && repo_root=$(dirname "$common_git")
+    fi
+    [[ "$top" != "$repo_root" ]] && is_worktree=1
+  elif [[ "$PWD" == */.t3/worktrees/*/* ]]; then
+    # Fallback when the cwd was deleted/unlinked
+    local proj
+    proj=$(dirname "$PWD"); proj=${proj##*/}
+    if [[ -d "$HOME/Projects/$proj" ]]; then
+      repo_root=$HOME/Projects/$proj
+      is_worktree=1
+      echo "$c_yellow⚠️  Current worktree directory does not exist on disk! Detected project: $repo_root$c_rst"
+    fi
+  fi
+
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      main|-m|--main)
+        if [[ -n "$repo_root" && -d "$repo_root" ]]; then
+          cd "$repo_root" && echo "🏠 Switched to main project root: $repo_root"
+        else
+          echo "❌ Not inside a git repository."
+        fi
+        return $? ;;
+      -A|--active) active_only=1 ;;
+      -a|--all) show_all_projects=1 ;;
+      -s|--switch|-l|--list) force_switch=1 ;;
+      -p|--prune)
+        if [[ -n "$repo_root" && -d "$repo_root" ]]; then
+          echo "🧹 Pruning stale git worktree registrations..."
+          git -C "$repo_root" worktree prune -v
+        else
+          echo "ℹ️  Run within a git project to prune worktrees."
+        fi
+        return 0 ;;
+      --clean-deleted)
+        if [[ -z "$repo_root" || ! -d "$repo_root" ]]; then
+          echo "❌ Not inside a git repository."; return 1
+        fi
+        echo "🔍 Scanning worktrees for deleted T3 Code threads in ${repo_root##*/}..."
+        local w t_stat t_title w_id st ans count_cleaned=0
+        while IFS= read -r w; do
+          [[ -d "$w" ]] || continue
+          t_stat=$(t3_thread_name --status "$w" 2>/dev/null)
+          [[ "$t_stat" == deleted ]] || continue
+          t_title=$(t3_thread_name "$w" 2>/dev/null)
+          w_id=${w##*/}
+          st=$(git -C "$w" status --short 2>/dev/null)
+          if [[ -n "$st" ]]; then
+            echo "⚠️  Skipping $w_id ('$t_title'): has uncommitted changes!"
+          else
+            read -rp "Remove clean worktree for deleted thread '$t_title' ($w_id)? [y/N] " ans
+            if [[ "$ans" == [yY]* ]]; then
+              git -C "$repo_root" worktree remove "$w" 2>/dev/null || rm -rf "$w"
+              echo "   🗑️  Removed $w_id"
+              count_cleaned=$((count_cleaned + 1))
+            fi
+          fi
+        done < <(git -C "$repo_root" worktree list --porcelain 2>/dev/null \
+                   | grep '^worktree ' | grep '/.t3/worktrees/' \
+                   | sed 's/^worktree //' | sort -u)
+        git -C "$repo_root" worktree prune -v
+        echo "✨ Cleaned $count_cleaned worktree(s)."
+        return 0 ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: wt [options]
+Quickly switch between the main project root and T3 Code worktrees.
+
+Options:
+  wt                 Open the interactive worktree picker (includes main root)
+  wt main, -m        Switch directly to the main project root
+  wt -A, --active    Filter out worktrees whose T3 threads were deleted
+  wt -a, --all       Show worktrees across all projects on this machine
+  wt -s, --switch    Force the picker even when a single worktree exists
+  wt --clean-deleted Safely remove worktrees from deleted T3 Code threads
+  wt -p, --prune     Prune stale/deleted worktree registrations for this repo
+  wt -h, --help      Show this help message
+EOF
+        return 0 ;;
+      *)
+        echo "wt: unknown option: $arg (see wt -h)"; return 2 ;;
+    esac
+  done
+
+  # Gather T3 worktrees
+  local t3_wts=() w
+  if (( show_all_projects )) || [[ -z "$repo_root" ]]; then
+    while IFS= read -r w; do
+      [[ -d "$w" ]] || continue
+      if (( active_only )) && [[ "$(t3_thread_name --status "$w" 2>/dev/null)" == deleted ]]; then continue; fi
+      t3_wts+=("$w")
+    done < <(find "$HOME/.t3/worktrees" -mindepth 2 -maxdepth 2 -type d 2>/dev/null)
+  else
+    local proj_name=${repo_root##*/}
+    while IFS= read -r w; do
+      [[ -d "$w" ]] || continue
+      if (( active_only )) && [[ "$(t3_thread_name --status "$w" 2>/dev/null)" == deleted ]]; then continue; fi
+      t3_wts+=("$w")
+    done < <(git -C "$repo_root" worktree list --porcelain 2>/dev/null \
+               | grep '^worktree ' | grep '/.t3/worktrees/' \
+               | sed 's/^worktree //' | sort -u)
+    # Fallback to ~/.t3/worktrees/<project>
+    if (( ${#t3_wts[@]} == 0 )) && [[ -d "$HOME/.t3/worktrees/$proj_name" ]]; then
+      while IFS= read -r w; do
+        [[ -d "$w" ]] || continue
+        if (( active_only )) && [[ "$(t3_thread_name --status "$w" 2>/dev/null)" == deleted ]]; then continue; fi
+        t3_wts+=("$w")
+      done < <(find "$HOME/.t3/worktrees/$proj_name" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)
+    fi
+    # Dedupe
+    if (( ${#t3_wts[@]} > 1 )); then
+      mapfile -t t3_wts < <(printf '%s\n' "${t3_wts[@]}" | sort -u)
+    fi
+  fi
+
+  local total=${#t3_wts[@]}
+  if (( total == 0 && ! is_worktree )); then
+    if [[ -z "$repo_root" ]]; then
+      echo "❌ Not inside a git repository and no T3 worktrees found."
+    else
+      echo "ℹ️  No active T3 worktrees found for this project."
+    fi
+    return 1
+  fi
+
+  # Single worktree and not inside a worktree: switch immediately
+  if (( total == 1 && ! force_switch && ! is_worktree )); then
+    local tname
+    tname=$(t3_thread_name "${t3_wts[0]}" 2>/dev/null)
+    cd "${t3_wts[0]}" \
+      && echo " Switched to T3 worktree: ${tname:-$(basename "${t3_wts[0]}")} [$(basename "${t3_wts[0]}")]"
+    return 0
+  fi
+
+  # Sort by most recent activity (commit time, then directory mtime)
+  local raw_items=() ts dir_ts item
+  for w in "${t3_wts[@]}"; do
+    ts=$(git -C "$w" log -1 --format=%ct 2>/dev/null); ts=${ts:-0}
+    dir_ts=$(stat -c %Y "$w" 2>/dev/null)
+    [[ -n "$dir_ts" ]] && (( dir_ts > ts )) && ts=$dir_ts
+    raw_items+=("$ts${tab}w${tab}$w")
+  done
+  local sorted=()
+  (( ${#raw_items[@]} > 0 )) && mapfile -t sorted < <(printf '%s\n' "${raw_items[@]}" | sort -r -n -k1,1)
+
+  # Build interactive entries
+  local display_entries=() raw_targets=() line
+  for line in "${sorted[@]}"; do
+    IFS=$'\t' read -r ts _ w <<<"$line"
+    local branch cr time_str="" dirty_str="" ab_str="" branch_str="" current_str=""
+    branch=$(git -C "$w" branch --show-current 2>/dev/null)
+    cr=$(git -C "$w" log -1 --format=%cr 2>/dev/null)
+    [[ -n "$cr" ]] && time_str=" • $cr"
+    [[ -n "$(git -C "$w" status --porcelain 2>/dev/null | head -n1)" ]] && dirty_str=" $c_red*$c_rst"
+
+    local base_branch="origin/main" cand counts behind ahead ab_inner=""
+    if ! git -C "$w" rev-parse --verify origin/main >/dev/null 2>&1; then
+      for cand in origin/master main master; do
+        if git -C "$w" rev-parse --verify "$cand" >/dev/null 2>&1; then base_branch=$cand; break; fi
+      done
+    fi
+    counts=$(git -C "$w" rev-list --left-right --count "$base_branch...HEAD" 2>/dev/null)
+    if [[ -n "$counts" ]]; then
+      behind=${counts%%$'\t'*}; ahead=${counts#*$'\t'}
+      (( ahead > 0 )) 2>/dev/null && ab_inner="↑$ahead"
+      (( behind > 0 )) 2>/dev/null && { [[ -n "$ab_inner" ]] && ab_inner+=" "; ab_inner+="↓$behind"; }
+      [[ -n "$ab_inner" ]] && ab_str=" $c_green$ab_inner$c_rst"
+    fi
+
+    [[ -n "$branch" ]] && branch_str=" $c_yellow($branch)$c_rst"
+    if [[ ( -n "$top" && "$w" == "$top" ) || "$w" == "$PWD" ]]; then
+      current_str=" $c_cyan(current)$c_rst"
+    fi
+
+    local id=${w##*/} details tname t_stat status_tag="" proj proj_prefix=""
+    details=$(t3_thread_name --details "$w" 2>/dev/null)
+    IFS=$'\t' read -r tname t_stat _ <<<"${details:-}"
+    [[ -z "$tname" ]] && tname=$id
+    case "$t_stat" in
+      deleted)  status_tag=" $c_red[deleted]$c_rst" ;;
+      archived) status_tag=" $c_yellow[archived]$c_rst" ;;
+    esac
+    if (( show_all_projects )) || [[ -z "$repo_root" ]]; then
+      proj=$(dirname "$w"); proj=${proj##*/}
+      proj_prefix=" $c_dim[$proj]$c_rst"
+    fi
+
+    display_entries+=("$(printf '%s[T3 Code]%s%s %s%s%s%s%s%s%s%s %s[%s]%s%s%s%s\t%s' \
+      "$c_cyan" "$c_rst" "$proj_prefix" \
+      "$c_bold" "$tname" "$c_rst" \
+      "$status_tag" "$branch_str" "$current_str" "$ab_str" "$dirty_str" \
+      "$c_dim" "$id" "$c_rst" "$c_dim_gray" "$time_str" "$c_rst" \
+      "$w")")
+    raw_targets+=("$w")
+  done
+
+  # Always include the [Main] project root when scoped to a repository
+  if (( ! show_all_projects )) && [[ -n "$repo_root" && -d "$repo_root" ]]; then
+    local main_branch main_cr main_time="" main_dirty="" main_current="" main_branch_str=""
+    main_branch=$(git -C "$repo_root" branch --show-current 2>/dev/null)
+    main_branch=${main_branch:-main}
+    main_cr=$(git -C "$repo_root" log -1 --format=%cr 2>/dev/null)
+    [[ -n "$main_cr" ]] && main_time=" • $main_cr"
+    [[ -n "$(git -C "$repo_root" status --porcelain 2>/dev/null | head -n1)" ]] && main_dirty=" $c_red*$c_rst"
+    [[ ( "$top" == "$repo_root" || "$PWD" == "$repo_root" ) ]] && main_current=" $c_cyan(current)$c_rst"
+    main_branch_str=" $c_yellow($main_branch)$c_rst"
+    display_entries=("$(printf '%s[Main]%s    %sMain project root (%s)%s%s%s%s %s[root]%s%s%s%s\t%s' \
+      "$c_green" "$c_rst" "$c_bold" "${repo_root##*/}" "$c_rst" \
+      "$main_branch_str" "$main_current" "$main_dirty" \
+      "$c_dim" "$c_rst" "$c_dim_gray" "$main_time" "$c_rst" \
+      "$repo_root")" "${display_entries[@]}")
+    raw_targets=("$repo_root" "${raw_targets[@]}")
+  fi
+
+  if command -v fzf >/dev/null; then
+    local header_str="[T3 Code] (cyan) • ctrl-d: diff • ctrl-/: toggle preview"
+    [[ -n "$repo_root" ]] && header_str="Project: ${repo_root##*/}  •  [Main] / [T3 Code]  •  ctrl-d: diff  •  ctrl-/: toggle preview"
+    local chosen target
+    chosen=$(printf '%s\n' "${display_entries[@]}" | fzf --ansi \
+      --delimiter="$tab" --with-nth=1 \
+      --prompt=" Select Worktree ❯ " --header="$header_str" \
+      --height=~65% --layout=reverse --border \
+      --preview="_wt_preview {2} '$repo_root'" \
+      --preview-window="right:50%:wrap" \
+      --bind="ctrl-d:execute(git -C {2} diff --color=always | less -R),ctrl-/:toggle-preview")
+    if [[ -n "$chosen" ]]; then
+      target=${chosen##*$tab}
+      if [[ -d "$target" ]]; then
+        cd "$target"
+        if [[ "$target" == "$repo_root" ]]; then
+          echo "↩️  Switched to main project root: $repo_root"
+        else
+          local tname id=${target##*/}
+          tname=$(t3_thread_name "$target" 2>/dev/null)
+          echo " Switched to T3 worktree: ${tname:-$id} [$id]"
+        fi
+      else
+        echo "❌ Target directory does not exist on disk: $target"
+      fi
+    fi
+  else
+    # Fallback numbered list
+    echo "Select worktree to switch to:"
+    local idx=1 choice
+    for line in "${display_entries[@]}"; do
+      echo "[$idx] ${line%%$tab*}"
+      idx=$((idx + 1))
+    done
+    read -rp "Select number: " choice
+    if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#raw_targets[@]} )); then
+      local target="${raw_targets[choice - 1]}"
+      if [[ -d "$target" ]]; then
+        cd "$target"
+        if [[ "$target" == "$repo_root" ]]; then
+          echo "↩️  Switched to main project root: $repo_root"
+        else
+          echo " Switched to T3 worktree: [${target##*/}]"
+        fi
+      fi
+    fi
+  fi
+}
+twt()  { wt "$@"; }
+t3wt() { twt "$@"; }
+
+# --- pay-respects: "did you mean" suggestions on command-not-found ------------
+command -v pay-respects >/dev/null && eval "$(pay-respects bash)"
+
+# --- Flyline: Rust line editor — fish-style autosuggestions, syntax highlighting,
+# fuzzy completion + history (Ctrl-R), cwd-aware suggestions, agent mode.
+# Replaces readline entirely, so it must be enabled after everything else.
+if [[ $- == *i* ]] && { enable flyline 2>/dev/null || enable -f /usr/lib/bash/libflyline.so flyline 2>/dev/null; }; then
+  shopt -s extglob                      # flyline glob/extglob tab completion
+  flyline mouse --mode disabled         # don't steal the mouse from herdr panes (re-enable: flyline mouse --mode smart)
+  # Built-in fish-like behavior, no config needed:
+  #   Ctrl-R fuzzy history, Up = prefix history scroll,
+  #   Right/Ctrl-Right/Alt-Right accept inline suggestions, Tab = fuzzy completion
+fi

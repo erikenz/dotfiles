@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# t3_thread_name — T3 Code thread title and status for a worktree path or id.
+#
+# Usage:
+#   t3_thread_name [path|id]           print the thread title (default: "t3:<id>")
+#   t3_thread_name --status [path|id]  print "active" | "archived" | "deleted" | "unknown"
+#   t3_thread_name --details [path|id] print "title<TAB>status<TAB>deleted_at"
+#
+# With no argument it auto-detects the current worktree when inside
+# ~/.t3/worktrees/<project>/<id> (or its git toplevel).
+#
+# Opens the T3 sqlite database read-only so it never blocks a running T3 app.
+set -u
+
+mode="name"
+target=""
+
+for arg in "$@"; do
+  case "$arg" in
+    -s|--status) mode="status" ;;
+    -d|--details) mode="details" ;;
+    -h|--help)
+      awk 'NR>1{if(/^#/){sub(/^# ?/,"");print}else if($0!~/^#!/)exit}' "$0"
+      exit 0 ;;
+    *)
+      target="$arg" ;;
+  esac
+done
+
+# Auto-detect from the current worktree
+if [[ -z "$target" ]]; then
+  top=$(git rev-parse --show-toplevel 2>/dev/null)
+  if [[ "$top" == */.t3/worktrees/* ]]; then
+    target="$top"
+  else
+    exit 1
+  fi
+fi
+
+id=$(basename "$target")
+
+# Expand a bare worktree id to a full path
+if [[ ! -d "$target" && -d "$HOME/.t3/worktrees/$id" ]]; then
+  target="$HOME/.t3/worktrees/$id"
+fi
+
+db="$HOME/.t3/userdata/statev2.sqlite"
+[[ -f "$db" ]] || db="$HOME/.t3/userdata/state.sqlite"
+
+safe_target=${target//\'/\'\'}
+safe_id=${id//\'/\'\'}
+
+raw=""
+if [[ -f "$db" ]]; then
+  query="SELECT title, COALESCE(deleted_at, ''), COALESCE(archived_at, '')
+         FROM orchestration_v2_projection_threads
+         WHERE json_extract(payload_json, '\$.worktreePath') = '$safe_target'
+            OR json_extract(payload_json, '\$.worktreePath') LIKE '%/$safe_id'
+         ORDER BY updated_at DESC LIMIT 1;"
+  raw=$(sqlite3 -readonly -batch -noheader -separator "$(printf '\t')" "$db" ".timeout 300" "$query" 2>/dev/null)
+
+  # Legacy v1 schema fallback
+  if [[ -z "$raw" ]]; then
+    query_v1="SELECT title, COALESCE(deleted_at, ''), ''
+              FROM projection_threads
+              WHERE worktree_path = '$safe_target'
+                 OR worktree_path LIKE '%/$safe_id'
+              ORDER BY updated_at DESC LIMIT 1;"
+    raw=$(sqlite3 -readonly -batch -noheader -separator "$(printf '\t')" "$db" ".timeout 300" "$query_v1" 2>/dev/null)
+  fi
+fi
+
+name=""
+status="unknown"
+deleted_at=""
+if [[ -n "$raw" ]]; then
+  IFS=$'\t' read -r name deleted_at archived_at <<<"$raw"
+  if [[ -n "$deleted_at" ]]; then
+    status="deleted"
+  elif [[ -n "$archived_at" ]]; then
+    status="archived"
+  else
+    status="active"
+  fi
+fi
+
+[[ -n "$name" ]] || name="t3:$id"
+
+case "$mode" in
+  status) echo "$status" ;;
+  details) printf '%s\t%s\t%s\n' "$name" "$status" "$deleted_at" ;;
+  *) echo "$name" ;;
+esac

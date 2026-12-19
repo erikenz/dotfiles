@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# _wt_preview — rich preview generator for the `wt` worktree switcher.
+# Used by fzf as: fzf --preview="_wt_preview {2} '<repo_root>'"
+set -u
+
+target="${1:-}"
+repo_root="${2:-}"
+target=${target%"${target##*[!/]}"}  # strip trailing slashes
+repo_root=${repo_root%"${repo_root##*[!/]}"}
+
+c_rst=$'\e[0m' c_bold=$'\e[1m' c_dim=$'\e[2m' c_red=$'\e[1;31m'
+c_green=$'\e[1;32m' c_yellow=$'\e[1;33m' c_blue=$'\e[1;34m'
+c_magenta=$'\e[1;35m' c_cyan=$'\e[1;36m' c_dim_gray=$'\e[2;37m'
+
+if [[ -z "$target" ]]; then
+  echo "No worktree selected."
+  exit 0
+fi
+
+if [[ ! -d "$target" ]]; then
+  printf '%s❌ Directory does not exist on disk:%s\n' "$c_red" "$c_rst"
+  echo "   $target"
+  echo
+  printf '%sℹ️  This worktree reference is stale or was deleted.%s\n' "$c_dim" "$c_rst"
+  printf '%s   Run '\''wt -p'\'' to prune stale git references.%s\n' "$c_dim" "$c_rst"
+  exit 0
+fi
+
+# Keep the preview from inheriting a deleted cwd
+cd "$target" 2>/dev/null || cd /tmp || exit 0
+
+is_root=0
+[[ -n "$repo_root" && "$target" == "$repo_root" ]] && is_root=1
+
+display_path=${target/#"$HOME"/\~}
+
+# 1. Header: worktree identity + T3 thread state
+if (( is_root )); then
+  printf '%s%s🏠 [Main] Project Root%s %s• %s%s\n' \
+    "$c_green" "$c_bold" "$c_rst" "$c_dim" "${repo_root##*/}" "$c_rst"
+else
+  wt_id=${target##*/}
+  title="$wt_id"
+  status_badge=""
+
+  db="$HOME/.t3/userdata/statev2.sqlite"
+  [[ -f "$db" ]] || db="$HOME/.t3/userdata/state.sqlite"
+  if [[ -f "$db" ]]; then
+    safe_target=${target//\'/\'\'}
+    safe_id=${wt_id//\'/\'\'}
+    query="SELECT title, COALESCE(deleted_at, ''), COALESCE(archived_at, '')
+           FROM orchestration_v2_projection_threads
+           WHERE json_extract(payload_json, '\$.worktreePath') = '$safe_target'
+              OR json_extract(payload_json, '\$.worktreePath') LIKE '%/$safe_id'
+           ORDER BY updated_at DESC LIMIT 1;"
+    raw=$(sqlite3 -readonly -batch -noheader -separator "$(printf '\t')" "$db" ".timeout 300" "$query" 2>/dev/null)
+    if [[ -n "$raw" ]]; then
+      IFS=$'\t' read -r title deleted_at archived_at <<<"$raw"
+      if [[ -n "$deleted_at" ]]; then
+        status_badge=$(printf '%s⚠️  THREAD DELETED IN T3 CODE%s %s(deleted %s)%s' \
+          "$c_red" "$c_rst" "$c_dim" "${deleted_at:0:10}" "$c_rst")
+      elif [[ -n "$archived_at" ]]; then
+        status_badge=$(printf '%s📦 THREAD ARCHIVED%s %s(archived %s)%s' \
+          "$c_yellow" "$c_rst" "$c_dim" "${archived_at:0:10}" "$c_rst")
+      else
+        status_badge=$(printf '%s🟢 ACTIVE THREAD%s' "$c_green" "$c_rst")
+      fi
+    fi
+  fi
+
+  printf '%s%s[T3 Code]%s %s%s%s\n' "$c_cyan" "$c_bold" "$c_rst" "$c_bold" "$title" "$c_rst"
+  printf '%sID: %s%s\n' "$c_dim" "$wt_id" "$c_rst"
+  [[ -n "$status_badge" ]] && echo "$status_badge"
+fi
+
+# 2. Branch and tracking info
+branch=$(git branch --show-current 2>/dev/null)
+branch_display="$branch"
+if [[ -z "$branch" ]]; then
+  short_sha=$(git rev-parse --short HEAD 2>/dev/null)
+  branch_display="(detached at $short_sha)"
+fi
+
+ab_info=""
+upstream=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
+if [[ -z "$upstream" ]]; then
+  # No upstream: fall back to origin/main / origin/master / main / master
+  base_branch="origin/main"
+  if ! git rev-parse --verify origin/main >/dev/null 2>&1; then
+    for cand in origin/master main master; do
+      if git rev-parse --verify "$cand" >/dev/null 2>&1; then
+        base_branch="$cand"
+        break
+      fi
+    done
+  fi
+  upstream="$base_branch"
+fi
+counts=$(git rev-list --left-right --count "$upstream...HEAD" 2>/dev/null)
+if [[ -n "$counts" ]]; then
+  behind=${counts%%$'\t'*}
+  ahead=${counts#*$'\t'}
+  ab_parts=()
+  (( ahead > 0 )) 2>/dev/null && ab_parts+=("↑$ahead")
+  (( behind > 0 )) 2>/dev/null && ab_parts+=("↓$behind")
+  if (( ${#ab_parts[@]} > 0 )); then
+    ab_str=$(IFS=" "; echo "${ab_parts[*]}")
+    ab_info=$(printf ' %s(%s%s%s%s vs %s)%s' "$c_dim" "$c_green" "$ab_str" "$c_rst" "$c_dim" "$upstream" "$c_rst")
+  fi
+fi
+
+printf '%s🌿 Branch:%s  %s%s%s%s\n' "$c_yellow" "$c_rst" "$c_bold" "$branch_display" "$c_rst" "$ab_info"
+printf '%s📁 Path:%s    %s\n' "$c_blue" "$c_rst" "$display_path"
+
+# 3. Working tree status
+echo
+printf '%s📋 Working Tree Status:%s\n' "$c_green" "$c_rst"
+st_lines=$(git status --short 2>/dev/null)
+if [[ -z "$st_lines" ]]; then
+  echo "  ✨ Clean working tree"
+else
+  total_changes=$(echo -n "$st_lines" | grep -c '' || true)
+  printf '  %s⚠️  %d uncommitted file change(s):%s\n' "$c_red" "$total_changes" "$c_rst"
+  echo -n "$st_lines" | head -n 6 | sed 's/^/     /'
+  if (( total_changes > 6 )); then
+    printf '     %s... and %d more file(s)%s\n' "$c_dim" "$(( total_changes - 6 ))" "$c_rst"
+  fi
+  diff_stat=$(git diff --stat 2>/dev/null | tail -n 1 | sed 's/^[[:space:]]*//')
+  [[ -n "$diff_stat" ]] && printf '     %s%s%s\n' "$c_dim_gray" "$diff_stat" "$c_rst"
+fi
+
+stash_count=$(git stash list 2>/dev/null | grep -c '' || true)
+if (( stash_count > 0 )); then
+  printf '  %s📦 %d stash entry(ies) saved%s\n' "$c_dim" "$stash_count" "$c_rst"
+fi
+
+# 4. Commit history
+echo
+printf '%s📜 Recent Commits:%s\n' "$c_magenta" "$c_rst"
+git log -4 --color=always --format="%C(yellow)%h%C(reset) %C(auto)%d%C(reset) %s %C(dim)(%cr)%C(reset)" 2>/dev/null || \
+  printf '  %s(no commits found)%s\n' "$c_dim" "$c_rst"

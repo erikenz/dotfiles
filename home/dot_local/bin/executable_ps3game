@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# ps3game — install a PS3 game as a JB folder (real icon):
+# extract ISO -> name by TITLE_ID -> zip -> upload -> console-side unzip -> refresh
+#
+# Usage: ps3game [-n|--no-check] [-x|--dry-run] [-r|--remove-staging] /path/to/game.iso|folder
+set -u
+. "$(dirname "$(readlink -f "$0")")/ps3-common.sh"
+
+nocheck=0 dryrun=0 removestaging=0 file=""
+for arg in "$@"; do
+  case "$arg" in
+    -n|--no-check) nocheck=1 ;;
+    -x|--dry-run) dryrun=1 ;;
+    -r|--remove-staging) removestaging=1 ;;
+    -h|--help)
+      awk 'NR>1{if(/^#/){sub(/^# ?/,"");print}else if($0!~/^#!/)exit}' "$0"
+      echo "  staging dir: ~/Games/PS3/.ps3game"
+      exit 0 ;;
+    -*) echo "ps3game: unknown option: $arg" >&2; exit 2 ;;
+    *) file="$arg" ;;
+  esac
+done
+if [[ -z "$file" ]]; then
+  echo "usage: ps3game [-n|--no-check] [-x|--dry-run] [-r|--remove-staging] /path/to/game.iso|folder" >&2
+  echo "  builds /dev_hdd0/GAMES/<TITLE_ID>/ on the PS3 so the game gets its real icon" >&2
+  exit 2
+fi
+
+src=$(readlink -f -- "$file")
+if [[ ! -e "$src" ]]; then
+  echo "ps3game: no such file or directory: $file" >&2
+  exit 1
+fi
+
+if (( ! nocheck )) && [[ "$src" == *.iso ]] && ! ps3check -- "$src"; then
+  echo "ps3game: pre-flight failed — not converting (override with -n)" >&2
+  exit 1
+fi
+
+work="$HOME/Games/PS3/.ps3game"
+mkdir -p "$work"
+
+# --- 1) get the folder tree ---------------------------------------------------
+tree=""
+if [[ -d "$src" ]]; then
+  tree="$src"
+  echo "→ using existing folder: $tree"
+else
+  tmph="$work/.extract-tmp"
+  if [[ -e "$tmph" ]]; then
+    echo "ps3game: stale staging dir exists: $tmph — remove it and re-run" >&2
+    exit 1
+  fi
+  mkdir -p "$tmph"
+  echo "→ extracting $(basename -- "$src") (this can take a few minutes)…"
+  if ! 7z x -y -o"$tmph" "$src" >/tmp/ps3game_extract.log 2>&1; then
+    echo "ps3game: extraction failed — tail of /tmp/ps3game_extract.log:" >&2
+    tail -3 /tmp/ps3game_extract.log >&2
+    exit 1
+  fi
+  if [[ ! -d "$tmph/PS3_GAME" ]]; then
+    echo "ps3game: no PS3_GAME/ in the extracted tree — is this a PS3 disc image?" >&2
+    exit 1
+  fi
+  tree="$tmph"
+fi
+
+# --- 2) title id / title from PARAM.SFO ---------------------------------------
+sfo="$tree/PS3_GAME/PARAM.SFO"
+if [[ ! -f "$sfo" ]]; then
+  echo "ps3game: missing $sfo" >&2
+  exit 1
+fi
+meta=$(python3 -c 'import struct,sys
+d=open(sys.argv[1],"rb").read()
+if d[:4]!=b"\x00PSF":
+    print(""); print(""); raise SystemExit
+k,t,n=struct.unpack_from("<III",d,8)
+g=lambda x:(d[k+x[0]:d.index(b"\x00",k+x[0])].decode("ascii","replace"), d[t+x[4]:t+x[4]+x[2]].rstrip(b"\x00").decode("utf-8","replace"))
+r=dict(g(struct.unpack_from("<HHIII",d,20+i*16)) for i in range(n))
+print(r.get("TITLE_ID",""))
+print(r.get("TITLE",""))' "$sfo")
+tid=$(echo "$meta" | sed -n '1p')
+title=$(echo "$meta" | sed -n '2p')
+if [[ -z "$tid" ]]; then
+  echo "ps3game: could not read TITLE_ID from PARAM.SFO" >&2
+  exit 1
+fi
+echo "→ title id : $tid"
+echo "→ title    : $title"
+
+# --- 3) name the folder after the title id ------------------------------------
+game="$work/$tid"
+if [[ "$tree" != "$game" ]]; then
+  if [[ -e "$game" ]]; then
+    echo "ps3game: $game already exists — remove it first" >&2
+    exit 1
+  fi
+  mv "$tree" "$game" || exit 1
+fi
+if [[ -f "$game/PS3_GAME/ICON0.PNG" ]]; then
+  echo "→ icon     : PS3_GAME/ICON0.PNG found (this is what webMAN displays)"
+else
+  echo "→ icon     : no ICON0.PNG in this game — webMAN will use a default icon"
+fi
+
+# --- 4) space sanity on the console -------------------------------------------
+bytes=$(du -sb -- "$game" | cut -f1)
+gb=$(ps3_gib "$bytes")
+free_line=$(ps3_free_line)
+if [[ -n "$free_line" ]]; then
+  echo "→ size     : $gb GiB   (console reports $free_line)"
+  free_bytes=$(ps3_free_bytes)
+  if [[ -n "$free_bytes" && "$free_bytes" != 0 ]] && awk -v f="$free_bytes" -v b="$bytes" 'BEGIN { exit !(f < b * 2) }'; then
+    echo "WARNING: console needs roughly $(awk -v b="$bytes" 'BEGIN { printf "%.1f", b * 2 / 1073741824 }') GiB free (zip + extracted folder)." >&2
+  fi
+else
+  echo "→ size     : $gb GiB   (console free space unknown)"
+fi
+
+# --- 5) zip it (top-level entry = <TITLE_ID>/, so it extracts into GAMES/) -----
+zip="$work/$tid.zip"
+rm -f "$zip"
+echo "→ zipping (store mode)…"
+(
+  cd "$work" || exit 1
+  if ! 7z a -tzip -mx1 "$tid.zip" "$tid" >/tmp/ps3game_zip.log 2>&1; then
+    exit 1
+  fi
+) || {
+  echo "ps3game: zip failed — see /tmp/ps3game_zip.log" >&2
+  exit 1
+}
+echo "→ built    : $zip ($(du -h -- "$zip" | cut -f1))"
+
+if (( dryrun )); then
+  echo
+  echo "DRY RUN: stopping before upload. Local folder: $game"
+  exit 0
+fi
+
+# --- 6) upload the single zip --------------------------------------------------
+if ! ps3_ftp_alive; then
+  echo "ps3game: FTP on $PS3_HOST:21 is not answering (wedged? reboot the PS3)" >&2
+  exit 1
+fi
+echo "→ uploading $tid.zip …"
+if ! curl --user anonymous:anonymous --retry 3 --retry-delay 2 --connect-timeout 15 \
+    --progress-bar -T "$zip" "ftp://$PS3_HOST/dev_hdd0/GAMES/$tid.zip"; then
+  echo "ps3game: upload failed" >&2
+  exit 1
+fi
+
+# --- 7) let the console extract it ---------------------------------------------
+lfiles=$(find "$game" -type f | wc -l)
+echo "→ asking the console to extract /dev_hdd0/GAMES/$tid.zip …"
+if ps3_console_unzip_verify "$tid" "$bytes" "$lfiles"; then
+  echo "✓ console folder matches local exactly"
+  curl -s -m 30 "http://$PS3_HOST/delete.ps3/dev_hdd0/GAMES/$tid.zip" -o /dev/null
+  echo "✓ removed the zip from the console"
+  ps3_refresh
+  echo "✓ game list refreshed"
+  if (( removestaging )); then
+    rm -r -- "$game" && echo "✓ local staging removed"
+  fi
+  echo
+  echo "FINISHED: SUCCESS — $title ($tid) is installed with its icon"
+else
+  echo "✗ verification failed — the zip is left on the console for inspection." >&2
+  echo "  (large zip64 archives may not extract on the console; try multiMAN/IRISMAN instead)" >&2
+  echo
+  echo "FINISHED: INCOMPLETE"
+  exit 1
+fi

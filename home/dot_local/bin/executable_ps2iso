@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# ps2iso — pre-flight + upload a PS2 game (Redump .iso, or single-track .bin)
+# to /dev_hdd0/PS2ISO/, tagging the game id for webMAN auto-CONFIG.
+#
+# Usage: ps2iso [-n|--no-check] [-x|--dry-run] [-c|--config FILE] /path/to/game.iso|game.bin
+set -u
+. "$(dirname "$(readlink -f "$0")")/ps3-common.sh"
+
+nocheck=0 dryrun=0 config="" file=""
+for arg in "$@"; do
+  case "$arg" in
+    -n|--no-check) nocheck=1 ;;
+    -x|--dry-run) dryrun=1 ;;
+    -c|--config)
+      if (( $# == 0 )); then echo "ps2iso: --config requires a file argument" >&2; exit 2; fi
+      config=$1; shift ;;
+    -h|--help)
+      awk 'NR>1{if(/^#/){sub(/^# ?/,"");print}else if($0!~/^#!/)exit}' "$0"
+      exit 0 ;;
+    -*) echo "ps2iso: unknown option: $arg" >&2; exit 2 ;;
+    *) file="$arg" ;;
+  esac
+done
+if [[ -z "$file" ]]; then
+  echo "usage: ps2iso [-n|--no-check] [-x|--dry-run] [-c|--config FILE] /path/to/game.iso|game.bin" >&2
+  echo "  uploads to $PS3_HOST:/dev_hdd0/PS2ISO/ and tags the file name with [GAMEID]" >&2
+  echo "  so webMAN picks the config from your local PS2CONFIG database automatically" >&2
+  exit 2
+fi
+
+src=$(readlink -f -- "$file")
+if [[ ! -f "$src" ]]; then
+  echo "ps2iso: no such file: $file" >&2
+  exit 1
+fi
+# Accept a .cue by using its sibling .bin
+if [[ "$src" == *.cue ]]; then
+  b=${src%.cue}.bin
+  if [[ -f "$b" ]]; then
+    src="$b"
+  else
+    echo "ps2iso: .cue given but no matching .bin found next to it" >&2
+    exit 1
+  fi
+fi
+if [[ "$src" == *\'* ]]; then
+  echo "ps2iso: filename contains a single quote, which this wrapper can't handle" >&2
+  exit 1
+fi
+
+if (( ! nocheck )) && ! ps3check -p -- "$src"; then
+  echo "ps2iso: pre-flight failed — not uploading (override with -n)" >&2
+  exit 1
+fi
+
+# --- game id from SYSTEM.CNF (BOOT2 = cdrom0:\SLUS_123.45;1) -------------------
+tmpd=$(mktemp -d)
+7z e -y -o"$tmpd" "$src" "SYSTEM.CNF" >/dev/null 2>&1
+id=""
+if [[ -f "$tmpd/SYSTEM.CNF" ]]; then
+  boot=$(grep -oiE 'BOOT2[[:space:]]*=[[:space:]]*cdrom0:.*' "$tmpd/SYSTEM.CNF" | head -n1)
+  id=$(echo "$boot" | grep -oE '[A-Za-z]{4}_?[0-9]{3}\.?[0-9]{2}' | head -n1 | tr 'a-z' 'A-Z')
+fi
+rm -r "$tmpd"
+if [[ -n "$id" ]]; then
+  echo "→ game id  : $id"
+else
+  echo "→ game id  : not detected (no SYSTEM.CNF/BOOT2) — webMAN auto-CONFIG won't trigger"
+fi
+
+# --- remote name: <name> [<GAMEID>].iso ----------------------------------------
+base=$(basename -- "$src")
+stem=${base%.*}
+remname="$stem.iso"
+if [[ -n "$id" && "$remname" != *"$id"* ]]; then
+  remname="$stem [$id].iso"
+fi
+echo "→ remote   : /dev_hdd0/PS2ISO/$remname"
+
+local_bytes=$(stat -c %s -- "$src")
+echo "→ size     : $local_bytes bytes"
+
+if (( dryrun )); then
+  echo
+  echo "DRY RUN: stopping before upload. (source: $src)"
+  exit 0
+fi
+
+if ! ps3_ftp_alive; then
+  echo "ps2iso: FTP on $PS3_HOST:21 is not answering (wedged? reboot the PS3)" >&2
+  exit 1
+fi
+
+echo "→ uploading …"
+if ! ps3_lftp "put '$src' -o '/dev_hdd0/PS2ISO/$remname'"; then
+  echo "ps2iso: upload failed" >&2
+  exit 1
+fi
+
+# --- verify size ----------------------------------------------------------------
+if [[ -z "$(ps3_verify_upload "$local_bytes" /dev_hdd0/PS2ISO/ "$remname")" ]]; then
+  echo "ps2iso: SIZE MISMATCH or listing failed — expected $local_bytes" >&2
+  exit 1
+fi
+echo "✓ verified: $local_bytes bytes on console (match)"
+
+# --- optional manual config ------------------------------------------------------
+if [[ -n "$config" ]]; then
+  cfg=$(readlink -f -- "$config")
+  if [[ ! -f "$cfg" ]]; then
+    echo "ps2iso: config file not found: $config" >&2
+  elif ps3_lftp "put '$cfg' -o '/dev_hdd0/PS2ISO/$remname.CONFIG'"; then
+    echo "✓ config uploaded as $remname.CONFIG"
+  else
+    echo "ps2iso: config upload failed" >&2
+  fi
+elif [[ -n "$id" ]]; then
+  echo "→ config   : webMAN will auto-copy the '$id' config from your PS2CONFIG database on next scan"
+fi
+
+ps3_refresh
+echo "✓ game list refreshed — launch it from webMAN's PS2 column"
