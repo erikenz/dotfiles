@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# starship_dir — directory display for the Starship prompt.
+#
+# Replicates the previous built-in [directory] output (repo root basename,
+# repo subpaths truncated to the last 2 components, ~ + last 2 components
+# outside git), with one change: inside a T3 Code worktree it shows the
+# T3 thread title instead of the t3-<uuid> directory name.
+set -u
+
+home=${HOME:-}
+cwd=${PWD:-}
+trunc=2
+
+# Truncate a relative path to its last $trunc components, prefixing "…/".
+truncate_rel() {
+  local p=$1
+  local -a comps
+  IFS=/ read -r -a comps <<<"$p"
+  local n=${#comps[@]}
+  if (( n > trunc )); then
+    printf '…/%s/%s' "${comps[n-2]}" "${comps[n-1]}"
+  else
+    printf '%s' "$p"
+  fi
+}
+
+# Path outside a git repo: substitute ~ and keep the last $trunc components.
+format_plain_path() {
+  local p=$1
+  if [[ -n "$home" && "$p" == "$home" ]]; then
+    printf '~'
+    return 0
+  fi
+  if [[ -n "$home" && "$p" == "$home"/* ]]; then
+    local tilde='~'
+    p="${tilde}/${p#"$home"/}"
+  fi
+
+  local -a comps=()
+  local absolute=0
+  if [[ "$p" == /* ]]; then
+    absolute=1
+    IFS=/ read -r -a comps <<<"${p#/}"
+  else
+    IFS=/ read -r -a comps <<<"$p"
+  fi
+  local n=${#comps[@]}
+  local out oldifs
+  oldifs=$IFS
+  IFS=/
+  if (( n > trunc )); then
+    out="…/${comps[n-2]}/${comps[n-1]}"
+  elif (( absolute )); then
+    out="/${comps[*]}"
+  else
+    out="${comps[*]}"
+  fi
+  IFS=$oldifs
+  printf '%s' "$out"
+}
+
+# --- Inside a T3 Code worktree ------------------------------------------------
+top=$(git rev-parse --show-toplevel 2>/dev/null || true)
+if [[ -n "$top" && "$top" == */.t3/worktrees/*/* ]]; then
+  title=$(t3_thread_name "$top" 2>/dev/null || true)
+  id=${top##*/}
+  if [[ -z "$title" || "$title" == "t3:$id" ]]; then
+    # Unknown/deleted thread: fall back to the project name, never the uuid.
+    proj=${top%/*}
+    title=${proj##*/}
+  fi
+  if [[ "$cwd" == "$top" ]]; then
+    printf '%s' "$title"
+  else
+    rel=${cwd#"$top"/}
+    printf '%s/%s' "$title" "$(truncate_rel "$rel")"
+  fi
+  exit 0
+fi
+
+# --- Inside any other git repo -------------------------------------------------
+if [[ -n "$top" ]]; then
+  repo=${top##*/}
+  if [[ "$cwd" == "$top" ]]; then
+    printf '%s' "$repo"
+  else
+    rel=${cwd#"$top"/}
+    printf '%s' "$(truncate_rel "$repo/$rel")"
+  fi
+  exit 0
+fi
+
+# --- Outside git ---------------------------------------------------------------
+format_plain_path "$cwd"

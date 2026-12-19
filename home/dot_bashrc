@@ -115,6 +115,32 @@ herdr() {
   "$real_herdr" "$@"
 }
 
+# Herdr tab naming: keep Omarchy's cwd-basename behaviour, but inside a T3 Code
+# worktree use the thread title instead of the t3-<uuid> directory name.
+# Omarchy defines _herdr_tab_name in default/bash/fns/herdr; overriding the
+# function here changes what its PROMPT_COMMAND hook calls.
+if [[ -n ${HERDR_TAB_ID:-} ]]; then
+  _herdr_tab_state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/herdr/tabs/$HERDR_TAB_ID"
+  _herdr_tab_name() {
+    if [[ $PWD != "${_herdr_tab_dir:-}" ]]; then
+      _herdr_tab_dir=$PWD
+
+      local name=${PWD##*/}
+      local label
+      label=$(herdr tab get "$HERDR_TAB_ID" 2>/dev/null | jq -r '.result.tab.label')
+
+      if [[ $label =~ ^[0-9]+$ || $label == "$(cat "$_herdr_tab_state" 2>/dev/null)" ]]; then
+        local title
+        if title=$(t3_worktree_title "$PWD" 2>/dev/null); then
+          name=$title
+        fi
+        _herdr_tab_rename "${name:-/}"
+      fi
+    fi
+  }
+  _herdr_tab_dir=""
+fi
+
 # --- Remote sessions (server & laptop) ---------------------------------------
 alias server-ssh='ssh server'
 

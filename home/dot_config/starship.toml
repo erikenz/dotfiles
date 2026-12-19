@@ -1,16 +1,21 @@
 add_newline = true
 command_timeout = 200
-format = "[$directory$git_branch$git_status]($style)$character"
+format = "${custom.t3dir}$git_branch$git_status$character"
 
 [character]
 error_symbol = "[✗](bold cyan)"
 success_symbol = "[❯](bold cyan)"
 
-[directory]
-truncation_length = 2
-truncation_symbol = "…/"
-repo_root_style = "bold cyan"
-repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+# Directory display is handled by a small custom module so T3 Code worktrees
+# show their thread title instead of the t3-<uuid> directory name (the script
+# otherwise mirrors the original directory module: repo basename/paths, ~).
+[custom.t3dir]
+description = "Current directory or T3 Code worktree title"
+command = '"$HOME/.local/bin/starship_dir"'
+shell = ["bash", "--noprofile", "--norc"]
+when = true
+format = "[$output]($style) "
+style = "bold cyan"
 
 [git_branch]
 format = "[$branch]($style) "

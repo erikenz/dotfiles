@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# t3_worktree_title — print the T3 Code thread title for the worktree containing
+# PATH (default: $PWD), or exit 1 when PATH isn't inside a T3 worktree (or the
+# title isn't known).
+set -u
+
+path="${1:-$PWD}"
+top=""
+if [[ -d "$path" ]]; then
+  top=$(git -C "$path" rev-parse --show-toplevel 2>/dev/null || true)
+fi
+
+# Fallback for a deleted/unlinked cwd: derive the worktree root from $PWD.
+if [[ -z "$top" && "$path" == */.t3/worktrees/*/* ]]; then
+  rest=${path#*/.t3/worktrees/}
+  proj=${rest%%/*}
+  rest=${rest#*/}
+  id=${rest%%/*}
+  top="$HOME/.t3/worktrees/$proj/$id"
+fi
+
+[[ "$top" == */.t3/worktrees/* ]] || exit 1
+[[ -d "$top" ]] || exit 1
+
+id=${top##*/}
+title=$(t3_thread_name "$top" 2>/dev/null) || exit 1
+[[ -n "$title" && "$title" != "t3:$id" ]] || exit 1
+printf '%s\n' "$title"
