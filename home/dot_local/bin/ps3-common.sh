@@ -2,8 +2,20 @@
 # Source it with:  . "$(dirname "$(readlink -f "$0")")/ps3-common.sh"
 # shellcheck shell=bash
 
-# Console host (webMAN FTP/HTTP). Override with PS3_HOST in the environment.
-PS3_HOST="${PS3_HOST:-192.168.0.103}"
+# Console host (webMAN FTP/HTTP).
+# Resolution order: $PS3_HOST env override > Bitwarden item "home-infra" (field
+# "ps3Host", fetched via rbw). The IP is intentionally not stored in this repo.
+ps3_require_host() {
+  if [[ -z "${PS3_HOST:-}" ]]; then
+    PS3_HOST="$(rbw get --field ps3Host home-infra 2>/dev/null | tr -d '[:space:]')"
+  fi
+  if [[ -z "${PS3_HOST:-}" ]]; then
+    echo "ps3: no console host — export PS3_HOST=<ip>, or set the 'ps3Host' field on the" >&2
+    echo "ps3: Bitwarden item 'home-infra' (requires an unlocked rbw-agent: run 'rbw unlock')" >&2
+    return 1
+  fi
+  return 0
+}
 
 # LFTP wrapper: webMAN's FTP server rejects TLS negotiation
 ps3_lftp() {

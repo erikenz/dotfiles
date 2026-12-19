@@ -114,9 +114,19 @@ alias laptop-ssh='ssh laptop'
 alias laptop-herdr='ssh -t laptop "herdr"'
 alias laptop-agents='ssh laptop "hc ls --table"'
 alias laptop-status='ssh laptop "hc server status"'
-alias laptop-wake='ssh server "wakeonlan d8:43:ae:d7:2f:86"'
 alias laptop-workspaces='ssh laptop "herdr-app ls"'
 alias laptop-lock='ssh laptop "loginctl lock-session 2>/dev/null || hyprctl dispatch exit"'
+
+# Wake the server's NIC — MAC lives in the Bitwarden item "home-infra" (field wolMac)
+laptop-wake() {
+  local mac
+  mac=$(rbw get --field wolMac home-infra 2>/dev/null | tr -d '[:space:]')
+  if [[ -z "$mac" ]]; then
+    echo "laptop-wake: could not read wolMac — run 'rbw get --field wolMac home-infra' to unlock/check" >&2
+    return 1
+  fi
+  ssh server "wakeonlan $mac"
+}
 
 # --- Chezmoi ------------------------------------------------------------------
 alias cz='chezmoi'

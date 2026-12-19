@@ -45,6 +45,7 @@ local_bytes=$(stat -c %s -- "$src")
 size=$(du -h -- "$src" | cut -f1)
 
 # Space check: refuse before spending bandwidth if the image won't fit
+ps3_require_host || exit 1
 free_line=$(ps3_free_line)
 if [[ -z "$free_line" ]]; then
   echo "ps3iso: couldn't read free space from the console — not uploading" >&2

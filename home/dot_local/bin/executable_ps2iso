@@ -23,7 +23,7 @@ for arg in "$@"; do
 done
 if [[ -z "$file" ]]; then
   echo "usage: ps2iso [-n|--no-check] [-x|--dry-run] [-c|--config FILE] /path/to/game.iso|game.bin" >&2
-  echo "  uploads to $PS3_HOST:/dev_hdd0/PS2ISO/ and tags the file name with [GAMEID]" >&2
+  echo "  uploads to the console's /dev_hdd0/PS2ISO/ and tags the file name with [GAMEID]" >&2
   echo "  so webMAN picks the config from your local PS2CONFIG database automatically" >&2
   exit 2
 fi
@@ -85,6 +85,8 @@ if (( dryrun )); then
   echo "DRY RUN: stopping before upload. (source: $src)"
   exit 0
 fi
+
+ps3_require_host || exit 1
 
 if ! ps3_ftp_alive; then
   echo "ps2iso: FTP on $PS3_HOST:21 is not answering (wedged? reboot the PS3)" >&2

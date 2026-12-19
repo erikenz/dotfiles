@@ -105,6 +105,7 @@ else
 fi
 
 # --- 4) space sanity on the console -------------------------------------------
+ps3_require_host || exit 1
 bytes=$(du -sb -- "$game" | cut -f1)
 gb=$(ps3_gib "$bytes")
 free_line=$(ps3_free_line)
