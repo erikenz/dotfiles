@@ -3,16 +3,19 @@
 # shellcheck shell=bash
 
 # Console host (webMAN FTP/HTTP).
-# Resolution order: $PS3_HOST env override > KEY=value block in the Bitwarden
-# item "home-infra" (custom hidden field "env", fetched via rbw). The IP is
-# intentionally not stored in this repo.
+# Resolution order: $PS3_HOST env override > KEY=value block in the Notes of the
+# Bitwarden item "home-infra" (fetched via rbw). The IP is intentionally not
+# stored in this repo.
+_rb_vault_note() {
+  rbw get --raw home-infra 2>/dev/null | jq -r '.data.notes // .notes // empty'
+}
 ps3_require_host() {
   if [[ -z "${PS3_HOST:-}" ]]; then
-    PS3_HOST="$(rbw get --field env home-infra 2>/dev/null | awk -F= '/^[[:space:]]*PS3_HOST=/{sub(/^[^=]*=/,""); gsub(/[[:space:]]/,""); print; exit}')"
+    PS3_HOST="$(_rb_vault_note | awk -F= '/^[[:space:]]*PS3_HOST=/{sub(/^[^=]*=/,""); gsub(/[[:space:]]/,""); print; exit}')"
   fi
   if [[ -z "${PS3_HOST:-}" ]]; then
-    echo "ps3: no console host — export PS3_HOST=<ip>, or add a PS3_HOST= line to the 'env'" >&2
-    echo "ps3: field of the Bitwarden item 'home-infra' (requires an unlocked rbw-agent: 'rbw unlock')" >&2
+    echo "ps3: no console host — export PS3_HOST=<ip>, or add a PS3_HOST= line to the Notes of" >&2
+    echo "ps3: the Bitwarden item 'home-infra' (requires an unlocked rbw-agent: 'rbw unlock')" >&2
     return 1
   fi
   return 0

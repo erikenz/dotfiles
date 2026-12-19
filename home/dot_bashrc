@@ -118,13 +118,17 @@ alias laptop-workspaces='ssh laptop "herdr-app ls"'
 alias laptop-lock='ssh laptop "loginctl lock-session 2>/dev/null || hyprctl dispatch exit"'
 
 # Wake the server's NIC.
-# Values live in the Bitwarden item "home-infra", custom hidden field "env",
-# in KEY=value format (WOL_MAC=..., PS3_HOST=...).
+# Values live in the Notes of the Bitwarden item "home-infra", in KEY=value
+# format (WOL_MAC=..., PS3_HOST=...). rbw's --raw JSON carries the note text at
+# .data.notes (older layouts: .notes).
+_rb_vault_note() {
+  rbw get --raw home-infra 2>/dev/null | jq -r '.data.notes // .notes // empty'
+}
 laptop-wake() {
   local mac
-  mac=$(rbw get --field env home-infra 2>/dev/null | awk -F= '/^[[:space:]]*WOL_MAC=/{sub(/^[^=]*=/,""); gsub(/[[:space:]]/,""); print; exit}')
+  mac=$(_rb_vault_note | awk -F= '/^[[:space:]]*WOL_MAC=/{sub(/^[^=]*=/,""); gsub(/[[:space:]]/,""); print; exit}')
   if [[ -z "$mac" ]]; then
-    echo "laptop-wake: could not read WOL_MAC — run 'rbw get --field env home-infra' to unlock/check" >&2
+    echo "laptop-wake: could not read WOL_MAC — run 'rbw get --raw home-infra' to unlock/check" >&2
     return 1
   fi
   ssh server "wakeonlan $mac"
