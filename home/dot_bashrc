@@ -117,12 +117,14 @@ alias laptop-status='ssh laptop "hc server status"'
 alias laptop-workspaces='ssh laptop "herdr-app ls"'
 alias laptop-lock='ssh laptop "loginctl lock-session 2>/dev/null || hyprctl dispatch exit"'
 
-# Wake the server's NIC — MAC lives in the Bitwarden item "home-infra" (field wolMac)
+# Wake the server's NIC.
+# Values live in the Bitwarden item "home-infra", custom hidden field "env",
+# in KEY=value format (WOL_MAC=..., PS3_HOST=...).
 laptop-wake() {
   local mac
-  mac=$(rbw get --field wolMac home-infra 2>/dev/null | tr -d '[:space:]')
+  mac=$(rbw get --field env home-infra 2>/dev/null | awk -F= '/^[[:space:]]*WOL_MAC=/{sub(/^[^=]*=/,""); gsub(/[[:space:]]/,""); print; exit}')
   if [[ -z "$mac" ]]; then
-    echo "laptop-wake: could not read wolMac — run 'rbw get --field wolMac home-infra' to unlock/check" >&2
+    echo "laptop-wake: could not read WOL_MAC — run 'rbw get --field env home-infra' to unlock/check" >&2
     return 1
   fi
   ssh server "wakeonlan $mac"
