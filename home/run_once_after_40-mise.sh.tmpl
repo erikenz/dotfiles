@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Tool versions come from ~/.config/mise/config.toml (a tracked dotfile).
+# python/java/rust arrive via `omarchy install dev-env`; this covers the rest
+# (npm:@bitwarden/cli, agent-browser). The checksum comment below is part of
+# this script's contents, so editing config.toml re-runs it on the next apply.
+set -euo pipefail
+command -v mise >/dev/null 2>&1 || { echo "mise not found" >&2; exit 1; }
+mise install
+# config checksum: {{ include "dot_config/mise/config.toml" | sha256sum }}

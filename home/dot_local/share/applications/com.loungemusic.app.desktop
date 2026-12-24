@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Lounge Music
+Exec=env -u ELECTRON_RUN_AS_NODE /home/erikzen/Applications/lounge-music-x86_64.AppImage --no-sandbox %U
+Terminal=false
+Type=Application
+Icon=lounge-music
+StartupWMClass=com.loungemusic.app
+X-AppImage-Version=0.9.0
+Comment=YouTube Music as a desktop app
+Categories=Audio;AudioVideo;
+StartupNotify=true
