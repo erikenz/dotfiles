@@ -1,0 +1,12 @@
+{{- if (get . "phone") -}}
+#!/usr/bin/env bash
+# Phone guest (Omalauncher Linux): ensure the bootstrap tooling exists before
+# the SSH script needs gum. The guest runs as root; pacman is Arch Linux ARM.
+set -euo pipefail
+if [[ $(id -u) -eq 0 ]]; then
+  pacman -Sy --needed --noconfirm git gum chezmoi
+else
+  echo "Not root - the Omalauncher guest runs as root; run this inside its terminal." >&2
+  exit 1
+fi
+{{- end }}

@@ -52,6 +52,43 @@ All installs go through the omarchy CLI, never raw pacman:
 Package/tool lists live inside the scripts — edit a list and the next
 `chezmoi apply` re-runs just that script.
 
+## Phone (Omalauncher Linux guest)
+
+[Omalauncher](https://github.com/SimonSchubert/omalauncher) runs Arch Linux ARM
+in a proot guest on the phone. It is **not** an Omarchy machine: no omarchy CLI
+(those repos are x86_64-only), and it runs as root without sudo. At `chezmoi
+init`, answer **phone** when asked for the machine type — that profile:
+
+- skips the desktop-only scripts (packages, flatpaks, mise, omarchy extras,
+  tailscale) and the desktop-only files (Hyprland, omarchy shell, launcher
+  `.desktop` files), and
+- turns off git autoCommit/autoPush, so the guest can never push anything back
+  to this repository.
+
+Setup on the phone, inside the launcher's terminal:
+
+```sh
+pacman -Sy --needed chezmoi git gum   # usually preinstalled by the 05 script
+chezmoi init --apply https://github.com/erikenz/dotfiles.git   # answer: phone
+```
+
+The SSH script generates the phone's **own** key (never copy the laptop's),
+with the optional `gh ssh-key add --title $(hostname)` registration. Agent
+config (Pi, opencode, …) comes from the repo; the agent itself and its API
+login are installed/logged-in on the phone (secrets stay out of the repo). The
+first `run_once_before_05-phone-deps.sh` applies `pacman -Sy --needed git gum
+chezmoi` automatically.
+
+Then pair it with the desktop for widget/theme/background sync: the laptop
+needs the [Omalauncher plugin](https://github.com/SimonSchubert/omalauncher-omarchy-plugin)
+(`omarchy plugin add https://github.com/SimonSchubert/omalauncher-omarchy-plugin.git --enable`),
+and runs `omalauncher-sync connect` to show the QR code the phone scans
+(verify the 6-digit code shown on both ends). Pairing needs the phone and the
+laptop on the same network (or reachable over Tailscale).
+
+The launcher's own settings › backup exports home/widgets/style to a file —
+the fastest way to move a working phone install to a new one.
+
 ## Manual one-time restores
 
 Things that cannot (yet) come from the repo:

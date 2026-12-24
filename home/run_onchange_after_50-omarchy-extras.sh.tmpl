@@ -1,3 +1,4 @@
+{{- if not (get . "phone") -}}
 #!/usr/bin/env bash
 # Omarchy extras: shell plugins, defaults, web apps.
 # run_onchange: editing the plugin list below re-runs this script.
@@ -46,3 +47,4 @@ omarchy webapp remove ChatGPT HEY Spotify 2>/dev/null || true
 # User-added web apps.
 omarchy webapp install "Gmail" "https://mail.google.com/" \
   "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gmail.png" 2>/dev/null || true
+{{- end }}

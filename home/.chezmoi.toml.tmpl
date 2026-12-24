@@ -1,17 +1,21 @@
 {{/* Dynamic platform and user values */}}
 {{- $is_omarchy := and (eq .chezmoi.os "linux") (eq (get .chezmoi.osRelease "id") "omarchy") -}}
+{{- $machine := promptChoiceOnce . "machine" "Machine type: desktop (Omarchy computer) or phone (Omalauncher Linux guest)" (list "desktop" "phone") "desktop" -}}
+{{- $phone := eq $machine "phone" -}}
 {{- $gitname := promptStringOnce . "gitname" "Git name for commits" "erikenz" -}}
 {{- $gitmail := promptStringOnce . "gitmail" "Git email address" "46247842+erikenz@users.noreply.github.com" -}}
 
 [data]
     is_omarchy = {{ $is_omarchy }}
+    machine = {{ $machine | quote }}
+    phone = {{ $phone }}
     gitname = {{ $gitname | quote }}
     gitmail = {{ $gitmail | quote }}
 
 [git]
-    autoCommit = true
-    autoPush = true
-    autoAdd = true
+    autoCommit = {{ not $phone }}
+    autoPush = {{ not $phone }}
+    autoAdd = {{ not $phone }}
 
 [edit]
     command = "nvim"

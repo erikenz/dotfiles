@@ -1,6 +1,17 @@
 # chezmoi ignore rules (.chezmoiignore)
 # Patterns match target paths relative to home directory (~/)
 
+# --- Phone guest (Omalauncher Linux): desktop-only files. The guest has no
+# Hyprland or the omarchy shell; themes/widgets reach it via device sync. ---
+{{ if (get . "phone") }}
+.config/hypr/**
+.config/omarchy/**
+.local/share/applications/**
+.config/mimeapps.list
+.config/xdg-terminals.list
+.config/YouTube Music/**
+{{ end }}
+
 # --- Universal ignores ---
 **/node_modules/**
 node_modules/**

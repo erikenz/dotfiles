@@ -1,3 +1,4 @@
+{{- if not (get . "phone") -}}
 #!/usr/bin/env bash
 # Installed via the packages script; login is deliberately interactive but
 # stays inside the setup flow: confirm to log in now, or skip cleanly.
@@ -19,3 +20,4 @@ else
   echo "Skipped. To connect later, run: sudo tailscale login" >&2
 fi
 exit 0
+{{- end }}

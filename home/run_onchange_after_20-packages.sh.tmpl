@@ -1,3 +1,4 @@
+{{- if not (get . "phone") -}}
 #!/usr/bin/env bash
 # Machine provisioning: everything installs through the omarchy CLI.
 # run_onchange: editing any list below re-runs this script on the next apply.
@@ -71,3 +72,4 @@ ask "23 packages from the Arch + omarchy repos?" \
     "7zip adw-gtk-theme bottom chezmoi fuse2 google-cloud-cli googleworkspace-cli intel-lpmd kdeconnect lazydocker lftp libva-nvidia-driver nvidia-container-toolkit pnpm prismlauncher python-plyvel rbw shellcheck vivaldi yazi otf-geist-mono-nerd ttf-firacode-nerd" install_repo_pkgs
 ask "10 AUR packages (slower, built from source)?" \
     "android-studio android-udev ferdium-bin flyline hyprchroma pay-respects-bin proton-cachyos-slr reversal-icon-theme-git sq-bin vesktop-bin" install_aur_pkgs
+{{- end }}
